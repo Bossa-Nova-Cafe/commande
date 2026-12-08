@@ -17,7 +17,9 @@ window.BOSSA_CONFIG = {
     appId: ""
   },
 
-  // Services ouverts. false = le bouton n'apparaît pas.
+  // Services ouverts. false = le service disparaît de la page.
+  // livraison: true réactive tout d un coup : le bouton, les créneaux,
+  // le champ adresse, les frais et la mention de paiement à la livraison.
   retrait: true,
-  livraison: true
+  livraison: false
 };

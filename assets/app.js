@@ -192,8 +192,18 @@
     if (C.retrait !== false) choix.push({ id: "retrait", titre: T("mode_retrait"), sous: T("mode_retrait_sous") });
     if (C.livraison !== false) choix.push({ id: "livraison", titre: T("mode_livraison"), sous: T("mode_livraison_sous", { frais: FRAIS.toFixed(2) }) });
 
+    /* Un seul service ouvert : on affiche l information, pas un choix.
+       Un bouton seul, impossible à désélectionner, ne sert à rien. */
+    var seul = choix.length === 1;
+
     choix.forEach(function (c) {
-      var b = el("button", "mode");
+      var b = el(seul ? "div" : "button", seul ? "mode seul" : "mode");
+      if (seul) {
+        b.appendChild(el("b", null, c.titre));
+        b.appendChild(el("span", null, c.sous));
+        hote.appendChild(b);
+        return;
+      }
       b.type = "button";
       b.setAttribute("aria-pressed", String(etat.mode === c.id));
       b.appendChild(el("b", null, c.titre));
@@ -263,6 +273,12 @@
     for (var i = 0; i < noeuds.length; i++) {
       noeuds[i].textContent = T(noeuds[i].getAttribute("data-t"));
     }
+    /* Pas de livraison ouverte : le paiement se fait au comptoir, point. */
+    if (C.livraison === false) {
+      var mp = document.querySelector("[data-t=\"paiement\"]");
+      if (mp) mp.textContent = T("paiement_retrait");
+    }
+
     [["nom", "f_nom"], ["tel", "f_tel"], ["adresse", "f_adresse"], ["remarque", "f_remarque"]]
       .forEach(function (paire) {
         var champ = $("#" + paire[0]);

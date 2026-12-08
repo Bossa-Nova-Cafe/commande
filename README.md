@@ -1,7 +1,12 @@
 # Bossa Nova — page de commande
 
-Site statique pour `www.bossanova-cafe.ch`. Retrait au comptoir ou livraison
-par créneaux fixes. Aucune commission, aucun intermédiaire.
+Site statique publié sur `commande.bossanova-cafe.ch`. Retrait au comptoir,
+paiement au comptoir. Aucune commission, aucun intermédiaire.
+
+La livraison est **fermée** : `livraison: false` dans `assets/config.js`.
+Le code est intact — remettre `true` rouvre d'un coup le bouton Livraison,
+les créneaux, le champ adresse, les frais et la mention de paiement
+correspondante. Rien d'autre à toucher.
 
 ## Remplir les prix
 
@@ -42,7 +47,9 @@ Dans **`assets/config.js`** :
 
 - `whatsapp` — le numéro qui reçoit les commandes
 - `destination` — `"whatsapp"` (par défaut) ou `"firebase"`
-- `retrait` / `livraison` — mettre à `false` pour fermer un service
+- `retrait` / `livraison` — mettre à `false` pour fermer un service.
+  Aujourd'hui : `retrait: true`, `livraison: false`. Quand un seul service
+  est ouvert, la page l'affiche comme une information et non comme un choix.
 
 Les créneaux et les frais de livraison sont en haut de `menu.js`.
 
@@ -71,7 +78,7 @@ l'hébergement Starter d'Infomaniak, avec sa page actuelle.
 ## Ce que cette page ne fait pas
 
 Elle **n'encaisse pas de carte**. Une page statique ne peut pas contenir la
-clé secrète Stripe. Le paiement se fait au comptoir ou à la livraison.
+clé secrète Stripe. Le paiement se fait au comptoir, au retrait de la commande.
 
 Pour encaisser en ligne, il faut du code côté serveur : soit une fonction
 Firebase (projet en formule payante à l'usage), soit un hébergement Web

@@ -19,21 +19,14 @@
       <img class="logo" src="assets/logo.svg" alt="Bossa Nova Café" width="558" height="109">
       <div class="adresse">Place de la Gare 3 · 1800 Vevey</div>
     </div>
-    <nav class="langues" aria-label="Langue">
-      <button type="button" aria-current="true">FR</button>
-      <button type="button">EN</button>
-      <button type="button">DE</button>
-      <button type="button">PT</button>
-      <button type="button">ES</button>
-      <button type="button">IT</button>
-    </nav>
+    <nav class="langues" id="langues" aria-label="Langue"></nav>
   </div>
 </header>
 
 <main>
   <div class="wrap hero">
-    <h1>Commandez directement au Bossa Nova</h1>
-    <p>Sans intermédiaire et sans commission. Le prix que vous payez est le prix du comptoir.</p>
+    <h1 data-t="hero_titre">Commandez directement au Bossa Nova</h1>
+    <p data-t="hero_sous">Sans intermédiaire et sans commission. Le prix que vous payez est le prix du comptoir.</p>
   </div>
 
   <div class="wrap">
@@ -45,36 +38,36 @@
     <div id="carte" class="carte"></div>
 
     <aside>
-      <h2>Votre commande</h2>
+      <h2 data-t="panier_titre">Votre commande</h2>
       <div id="panier"></div>
 
       <div style="margin-top:20px">
-        <label for="nom" style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">Nom</label>
+        <label for="nom" style="display:block;font-size:13px;font-weight:600;margin-bottom:4px" data-t="f_nom">Nom</label>
         <input id="nom" type="text" autocomplete="name" required
                style="width:100%;min-height:44px;padding:0 12px;border:1px solid var(--trait);border-radius:10px;font:400 15px Poppins,sans-serif">
 
-        <label for="tel" style="display:block;font-size:13px;font-weight:600;margin:12px 0 4px">Téléphone</label>
+        <label for="tel" style="display:block;font-size:13px;font-weight:600;margin:12px 0 4px" data-t="f_tel">Téléphone</label>
         <input id="tel" type="tel" autocomplete="tel" required
                style="width:100%;min-height:44px;padding:0 12px;border:1px solid var(--trait);border-radius:10px;font:400 15px Poppins,sans-serif">
 
         <div id="champ-adresse" hidden>
-          <label for="adresse" style="display:block;font-size:13px;font-weight:600;margin:12px 0 4px">Adresse de livraison</label>
+          <label for="adresse" style="display:block;font-size:13px;font-weight:600;margin:12px 0 4px" data-t="f_adresse">Adresse de livraison</label>
           <input id="adresse" type="text" autocomplete="street-address"
                  style="width:100%;min-height:44px;padding:0 12px;border:1px solid var(--trait);border-radius:10px;font:400 15px Poppins,sans-serif">
         </div>
 
-        <label for="remarque" style="display:block;font-size:13px;font-weight:600;margin:12px 0 4px">Remarque <span style="font-weight:400;color:var(--gris)">(facultatif)</span></label>
+        <label for="remarque" style="display:block;font-size:13px;font-weight:600;margin:12px 0 4px"><span data-t="f_remarque">Remarque</span> <span data-t="f_facultatif" style="font-weight:400;color:var(--gris)">(facultatif)</span></label>
         <textarea id="remarque" rows="2"
                   style="width:100%;padding:10px 12px;border:1px solid var(--trait);border-radius:10px;font:400 15px Poppins,sans-serif;resize:vertical"></textarea>
       </div>
 
       <button id="payer" class="payer" type="button" disabled>Commander</button>
       <p id="manquant" class="manquant" hidden></p>
-      <p id="confirme" class="mention" hidden>Merci, votre commande est partie. Nous vous confirmons l’heure par message.</p>
-      <p class="mention">Paiement au comptoir ou à la livraison. Vous recevez la confirmation sur WhatsApp.</p>
+      <p id="confirme" class="mention" data-t="confirme" hidden>Merci, votre commande est partie. Nous vous confirmons l’heure par message.</p>
+      <p class="mention" data-t="paiement">Paiement au comptoir ou à la livraison. Vous recevez la confirmation sur WhatsApp.</p>
 
       <div class="sanscom">
-        <p><strong>0 % de commission.</strong> Aucune plateforme ne prélève sur cette commande.</p>
+        <p><strong data-t="com_fort">0 % de commission.</strong> <span data-t="com_suite">Aucune plateforme ne prélève sur cette commande.</span></p>
       </div>
     </aside>
   </div>
@@ -83,25 +76,25 @@
 <footer>
   <div class="wrap pied">
     <div>
-      <strong>Horaires</strong>
-      Lundi – vendredi 06h30 – 20h30<br>
-      Samedi 07h00 – 20h30<br>
-      Dimanche 08h00 – 16h00
+      <strong data-t="pied_horaires">Horaires</strong>
+      <span data-t="jours_sem">Lundi – vendredi 06h30 – 20h30</span><br>
+      <span data-t="jours_sam">Samedi 07h00 – 20h30</span><br>
+      <span data-t="jours_dim">Dimanche 08h00 – 16h00</span>
     </div>
     <div>
-      <strong>Une question</strong>
+      <strong data-t="pied_question">Une question</strong>
       WhatsApp <a href="https://wa.me/41766390495">+41 76 639 04 95</a><br>
       <a href="mailto:vevey@bossanova-cafe.ch">vevey@bossanova-cafe.ch</a>
     </div>
     <div>
-      <strong>Sur place</strong>
+      <strong data-t="pied_place">Sur place</strong>
       Place de la Gare 3<br>
       1800 Vevey
     </div>
     <div>
-      <strong>Aussi au Bossa Nova</strong>
-      <a href="https://bossa-nova-cafe.github.io/bossa-nova-reservations/">Réserver une soirée</a><br>
-      <a href="https://bossa-nova-cafe.github.io/soirees/">La Festa du Bossa Nova</a>
+      <strong data-t="pied_aussi">Aussi au Bossa Nova</strong>
+      <a href="https://bossa-nova-cafe.github.io/bossa-nova-reservations/" data-t="lien_reserver">Réserver une soirée</a><br>
+      <a href="https://bossa-nova-cafe.github.io/soirees/" data-t="lien_festa">La Festa du Bossa Nova</a>
     </div>
   </div>
   <div class="wrap" style="margin-top:22px;font-size:12px;opacity:.7">
@@ -110,6 +103,7 @@
 </footer>
 
 <script src="assets/config.js"></script>
+<script src="assets/i18n.js"></script>
 <script src="assets/menu.js"></script>
 <script src="assets/app.js"></script>
 </body>

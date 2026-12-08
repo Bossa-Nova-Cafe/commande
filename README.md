@@ -23,6 +23,19 @@ coxinhas, empadas, focaccia, les six pinzas, les pâtes, le café, le Guaraná.
 Double-cliquer sur `index.html`. La page fonctionne telle quelle depuis le
 disque, sans serveur local.
 
+## Les langues
+
+L'interface existe en six langues, dans **`assets/i18n.js`**. La page s'ouvre
+dans la langue du navigateur du visiteur si elle fait partie des six, sinon en
+français ; le choix manuel est ensuite mémorisé.
+
+Les noms des plats restent en français dans `menu.js` : « Feijoada »,
+« Pão de queijo » ne se traduisent pas. Les notes de section (« dès 11h30 »)
+sont traduites via le bloc `notes` de chaque langue, repéré par le texte français.
+
+**Le message qui arrive au café est toujours en français**, quelle que soit la
+langue du client. C'est l'équipe qui le lit.
+
 ## Réglages
 
 Dans **`assets/config.js`** :

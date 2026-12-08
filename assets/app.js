@@ -7,11 +7,44 @@
   var C = window.BOSSA_CONFIG || {};
   var FRAIS = typeof M.frais_livraison === "number" ? M.frais_livraison : 0;
 
+  var LANGUES = ["fr", "en", "de", "pt", "es", "it"];
+  var I = window.BOSSA_I18N || { fr: {} };
+
+  function langueDepart() {
+    try {
+      var gardee = localStorage.getItem("bossa_langue");
+      if (gardee && I[gardee]) return gardee;
+    } catch (e) {}
+    var nav = (navigator.language || "fr").slice(0, 2).toLowerCase();
+    return I[nav] ? nav : "fr";
+  }
+
   var etat = {
     mode: C.retrait === false ? "livraison" : "retrait",
     creneau: null,
-    panier: {}
+    panier: {},
+    langue: langueDepart()
   };
+
+  /* Un texte traduit. {frais}, {km}, {plat} sont remplacés au passage. */
+  function T(cle, vars) {
+    var d = I[etat.langue] || I.fr;
+    var txt = (d && d[cle] != null) ? d[cle] : (I.fr[cle] != null ? I.fr[cle] : cle);
+    if (vars) {
+      Object.keys(vars).forEach(function (k) {
+        txt = txt.split("{" + k + "}").join(vars[k]);
+      });
+    }
+    return txt;
+  }
+
+  /* Les notes de la carte restent écrites en français dans menu.js :
+     on cherche leur traduction, sinon on garde l'original. */
+  function note(fr) {
+    if (!fr) return "";
+    var d = I[etat.langue];
+    return (d && d.notes && d.notes[fr]) ? d.notes[fr] : fr;
+  }
 
   function chf(n) { return "CHF " + n.toFixed(2); }
   function $(s) { return document.querySelector(s); }
@@ -49,7 +82,7 @@
       var bloc = el("section", "bloc");
       var t = el("div", "bloc-titre");
       t.appendChild(el("h2", null, sec.titre));
-      if (sec.note) t.appendChild(el("em", null, sec.note));
+      if (sec.note) t.appendChild(el("em", null, note(sec.note)));
       bloc.appendChild(t);
 
       plats.forEach(function (p) {
@@ -61,9 +94,9 @@
 
         var droite = el("div", "plat-prix");
         droite.appendChild(el("b", null, chf(p.prix)));
-        var b = el("button", "ajouter", "Ajouter");
+        var b = el("button", "ajouter", T("ajouter"));
         b.type = "button";
-        b.setAttribute("aria-label", "Ajouter " + p.nom + " au panier");
+        b.setAttribute("aria-label", T("aria_ajouter", { plat: p.nom }));
         b.addEventListener("click", function () { ajouter(p); });
         droite.appendChild(b);
         art.appendChild(droite);
@@ -76,7 +109,7 @@
       console.info("[Bossa Nova] " + manquants + " plat(s) masqué(s) : prix manquant dans menu.js.");
     }
     if (!hote.children.length) {
-      hote.appendChild(el("p", "vide", "Aucun prix n’est encore renseigné dans menu.js — la carte est vide."));
+      hote.appendChild(el("p", "vide", T("carte_vide")));
     }
   }
 
@@ -105,7 +138,7 @@
     var ls = lignes();
 
     if (!ls.length) {
-      hote.appendChild(el("p", "vide", "Votre panier est vide. Ajoutez un plat de la carte."));
+      hote.appendChild(el("p", "vide", T("panier_vide")));
     } else {
       ls.forEach(function (l) {
         var ligne = el("div", "ligne");
@@ -113,11 +146,11 @@
         var q = el("span", "qte");
         var moins = el("button", null, "–");
         moins.type = "button";
-        moins.setAttribute("aria-label", "Retirer un " + l.nom);
+        moins.setAttribute("aria-label", T("aria_retirer", { plat: l.nom }));
         moins.addEventListener("click", function () { bouger(l.nom, -1); });
         var plus = el("button", null, "+");
         plus.type = "button";
-        plus.setAttribute("aria-label", "Ajouter un " + l.nom);
+        plus.setAttribute("aria-label", T("aria_ajouter", { plat: l.nom }));
         plus.addEventListener("click", function () { bouger(l.nom, 1); });
         q.appendChild(moins);
         q.appendChild(el("span", null, String(l.qte)));
@@ -132,19 +165,19 @@
 
     var sous = el("div", "sous");
     var l1 = el("div", "ligne");
-    l1.appendChild(el("span", null, "Sous-total"));
+    l1.appendChild(el("span", null, T("sous_total")));
     l1.appendChild(el("span", null, chf(sousTotal())));
     sous.appendChild(l1);
     var l2 = el("div", "ligne");
     l2.appendChild(el("span", null, etat.mode === "livraison"
-      ? "Livraison" + (etat.creneau ? " · " + etat.creneau : "")
-      : "Retrait au comptoir"));
-    l2.appendChild(el("span", null, etat.mode === "livraison" ? chf(FRAIS) : "Gratuit"));
+      ? T("l_livraison") + (etat.creneau ? " · " + etat.creneau : "")
+      : T("l_retrait")));
+    l2.appendChild(el("span", null, etat.mode === "livraison" ? chf(FRAIS) : T("gratuit")));
     sous.appendChild(l2);
     hote.appendChild(sous);
 
     var tot = el("div", "total");
-    tot.appendChild(el("span", null, "Total"));
+    tot.appendChild(el("span", null, T("total")));
     tot.appendChild(el("span", null, chf(sousTotal() + fraisDus())));
     hote.appendChild(tot);
 
@@ -156,8 +189,8 @@
     var hote = $("#modes");
     hote.textContent = "";
     var choix = [];
-    if (C.retrait !== false) choix.push({ id: "retrait", titre: "Retrait au comptoir", sous: "Prêt en 10 minutes · gratuit" });
-    if (C.livraison !== false) choix.push({ id: "livraison", titre: "Livraison", sous: "Créneaux fixes · " + chf(FRAIS) });
+    if (C.retrait !== false) choix.push({ id: "retrait", titre: T("mode_retrait"), sous: T("mode_retrait_sous") });
+    if (C.livraison !== false) choix.push({ id: "livraison", titre: T("mode_livraison"), sous: T("mode_livraison_sous", { frais: FRAIS.toFixed(2) }) });
 
     choix.forEach(function (c) {
       var b = el("button", "mode");
@@ -181,17 +214,14 @@
 
     if (etat.mode === "retrait") {
       var p = el("p");
-      var b = el("strong", null, "Vous êtes dans le train ? ");
-      p.appendChild(b);
-      p.appendChild(document.createTextNode(
-        "Commandez dix minutes avant Vevey et récupérez au comptoir sans faire la queue."));
+      p.appendChild(el("strong", null, T("train_fort") + " "));
+      p.appendChild(document.createTextNode(T("train_suite")));
       box.appendChild(p);
     } else {
-      box.appendChild(el("p", null,
-        "Rayon de " + (M.rayon_km || 1.5) + " km autour de la gare. Les tournées partent à heure fixe."));
+      box.appendChild(el("p", null, T("livr_rayon", { km: M.rayon_km || 1.5 })));
       var g = el("div", "creneaux");
       g.setAttribute("role", "group");
-      g.setAttribute("aria-label", "Choisir un créneau");
+      g.setAttribute("aria-label", T("aria_creneaux"));
       (M.creneaux || []).forEach(function (h) {
         var cb = el("button", null, h);
         cb.type = "button";
@@ -207,6 +237,51 @@
     basculerChamps();
   }
 
+  /* --- langues --- */
+  function dessinerLangues() {
+    var hote = $("#langues");
+    if (!hote) return;
+    hote.textContent = "";
+    LANGUES.forEach(function (code) {
+      if (!I[code]) return;
+      var b = el("button", null, code.toUpperCase());
+      b.type = "button";
+      b.lang = code;
+      b.title = I[code].nom;
+      if (code === etat.langue) b.setAttribute("aria-current", "true");
+      b.addEventListener("click", function () { changerLangue(code); });
+      hote.appendChild(b);
+    });
+  }
+
+  function appliquerTraductions() {
+    document.documentElement.lang = etat.langue;
+    var titre = I[etat.langue] && I[etat.langue].hero_titre;
+    if (titre) document.title = titre + " | Bossa Nova Café, Vevey";
+
+    var noeuds = document.querySelectorAll("[data-t]");
+    for (var i = 0; i < noeuds.length; i++) {
+      noeuds[i].textContent = T(noeuds[i].getAttribute("data-t"));
+    }
+    [["nom", "f_nom"], ["tel", "f_tel"], ["adresse", "f_adresse"], ["remarque", "f_remarque"]]
+      .forEach(function (paire) {
+        var champ = $("#" + paire[0]);
+        if (champ) champ.setAttribute("aria-label", T(paire[1]));
+      });
+  }
+
+  function changerLangue(code) {
+    if (!I[code]) return;
+    etat.langue = code;
+    try { localStorage.setItem("bossa_langue", code); } catch (e) {}
+    dessinerLangues();
+    appliquerTraductions();
+    dessinerCarte();
+    dessinerModes();
+    dessinerEncadre();
+    dessinerPanier();
+  }
+
   function basculerChamps() {
     var bloc = $("#champ-adresse");
     if (bloc) bloc.hidden = etat.mode !== "livraison";
@@ -215,11 +290,11 @@
   /* --- validation et envoi --- */
   /* Ce qui empêche l'envoi, dit en clair au client. null = tout est bon. */
   function manque() {
-    if (!lignes().length) return "Ajoutez d\u2019abord un plat de la carte.";
-    if (etat.mode === "livraison" && !etat.creneau) return "Choisissez une heure de livraison.";
-    if (!$("#nom").value.trim()) return "Indiquez votre nom.";
-    if (!$("#tel").value.trim()) return "Indiquez votre num\u00e9ro de t\u00e9l\u00e9phone.";
-    if (etat.mode === "livraison" && !$("#adresse").value.trim()) return "Indiquez votre adresse de livraison.";
+    if (!lignes().length) return T("m_panier");
+    if (etat.mode === "livraison" && !etat.creneau) return T("m_creneau");
+    if (!$("#nom").value.trim()) return T("m_nom");
+    if (!$("#tel").value.trim()) return T("m_tel");
+    if (etat.mode === "livraison" && !$("#adresse").value.trim()) return T("m_adresse");
     return null;
   }
 
@@ -228,7 +303,7 @@
     if (!b) return;
     var pb = manque();
     b.disabled = !!pb;
-    b.textContent = etat.mode === "livraison" ? "Envoyer la commande" : "Commander et venir chercher";
+    b.textContent = etat.mode === "livraison" ? T("btn_livraison") : T("btn_retrait");
 
     var m = $("#manquant");
     if (m) {
@@ -240,6 +315,8 @@
     if (c) c.hidden = true;
   }
 
+  /* Le client peut commander en six langues, mais le message qui arrive
+     au café est toujours en français : c'est l'équipe qui le lit. */
   function texteCommande() {
     var t = ["*Commande Bossa Nova*", ""];
     lignes().forEach(function (l) {
@@ -279,6 +356,8 @@
   /* --- démarrage --- */
   document.addEventListener("DOMContentLoaded", function () {
     relire();
+    dessinerLangues();
+    appliquerTraductions();
     dessinerCarte();
     dessinerModes();
     dessinerEncadre();

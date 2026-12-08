@@ -7,7 +7,7 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--creme);color:var(--encre);
   font-family:Poppins,system-ui,-apple-system,sans-serif;line-height:1.5}
 img{max-width:100%;height:auto}
-.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+.wrap{max-width:1080px;margin:0 auto;padding-inline:24px}
 
 header{background:var(--vert);padding:18px 0}
 .bar{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
@@ -18,7 +18,7 @@ header{background:var(--vert);padding:18px 0}
   font:600 12.5px Poppins,sans-serif;border:1px solid rgba(199,222,208,.45);background:none;color:#C7DED0}
 .langues button[aria-current="true"]{background:var(--or);border-color:var(--or);color:var(--encre)}
 
-.hero{padding:40px 0 8px}
+.hero{padding-block:40px 8px}
 .hero h1{margin:0;font-size:clamp(30px,5vw,44px);line-height:1.1;font-weight:700;max-width:16em}
 .hero p{margin:14px 0 0;font-size:17px;max-width:34em;color:#3D4A42}
 
@@ -36,7 +36,7 @@ header{background:var(--vert);padding:18px 0}
   font:600 15px Poppins,sans-serif;border:1.5px solid var(--vert);background:#fff;color:var(--vert)}
 .creneaux button[aria-pressed="true"]{background:var(--vert);color:#fff}
 
-.colonnes{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start;padding:32px 0 56px}
+.colonnes{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start;padding-block:32px 56px}
 .carte{flex:999 1 520px;min-width:0}
 section.bloc{margin-bottom:36px}
 .bloc-titre{display:flex;align-items:baseline;gap:12px;border-bottom:2px solid var(--vert);
@@ -78,3 +78,13 @@ footer{background:var(--vert);color:#C7DED0;padding:34px 0}
 .pied{display:flex;flex-wrap:wrap;gap:28px;justify-content:space-between;font-size:13.5px;line-height:1.8}
 .pied strong{color:var(--or);display:block;margin-bottom:6px;font-size:14px}
 .pied a{color:#C7DED0}
+
+@media (max-width:520px){
+  .wrap{padding-inline:18px}
+  .hero{padding-block:28px 4px}
+  .colonnes{padding-block:24px 40px}
+  .modes{gap:10px}
+  .mode{flex:1 1 100%}
+  aside{padding:20px}
+  .plat{gap:12px}
+}

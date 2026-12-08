@@ -32,6 +32,11 @@ header{background:var(--vert);padding:18px 0}
 
 .encadre{margin-top:16px;padding:18px 20px;background:#EAF2EC;border-radius:14px;max-width:46em}
 .encadre p{margin:0;font-size:15px}
+.encadre .quand{margin-top:14px;font-weight:600}
+.encadre .ferme{margin-top:12px;color:#5A6B5E}
+.creneaux button.asap{font-weight:600}
+.encadre .plus-tard{margin-top:12px;min-height:44px;padding:0 12px;border-radius:999px;
+  border:1px solid var(--trait);background:#fff;font:400 15px Poppins,sans-serif;cursor:pointer}
 .creneaux{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .creneaux button{min-height:44px;padding:0 20px;border-radius:999px;cursor:pointer;
   font:600 15px Poppins,sans-serif;border:1.5px solid var(--vert);background:#fff;color:var(--vert)}

@@ -1,6 +1,14 @@
 /* Carte du Bossa Nova. Mets le prix en francs dans "prix".
    null = le plat ne s'affiche pas encore sur le site.
-   "dispo": false = masquer un plat sans le supprimer. */
+   "dispo": false = masquer un plat sans le supprimer.
+
+   "retrait" règle les heures proposées au client :
+     preparation = minutes avant la première heure possible
+     pas         = intervalle entre deux heures (15 = quarts d'heure)
+     pastilles   = heures montrées en boutons ; le reste va dans la liste
+     derniere    = minutes avant la fermeture où l'on arrête d'accepter
+     horaires    = ouverture par jour, 0 = dimanche … 6 = samedi.
+                   Retirer un jour = aucun retrait ce jour-là. */
 window.BOSSA_MENU = 
 {
   "frais_livraison": 5.9,
@@ -13,6 +21,21 @@ window.BOSSA_MENU =
     "19h15",
     "19h45"
   ],
+  "retrait": {
+    "preparation": 10,
+    "pastilles": 6,
+    "pas": 15,
+    "derniere": 15,
+    "horaires": {
+      "1": ["06:30", "20:30"],
+      "2": ["06:30", "20:30"],
+      "3": ["06:30", "20:30"],
+      "4": ["06:30", "20:30"],
+      "5": ["06:30", "20:30"],
+      "6": ["07:00", "20:30"],
+      "0": ["08:00", "16:00"]
+    }
+  },
   "sections": [
     {
       "titre": "Le Matinal",

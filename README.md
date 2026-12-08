@@ -53,6 +53,34 @@ Dans **`assets/config.js`** :
 
 Les créneaux et les frais de livraison sont en haut de `menu.js`.
 
+## L'heure de retrait
+
+Le client choisit à quelle heure il vient chercher sa commande. La page
+calcule les heures possibles elle-même, à partir du bloc `retrait` de
+**`assets/menu.js`** :
+
+- `preparation` — minutes avant la première heure proposée (10)
+- `pas` — intervalle entre deux heures (15 = quarts d'heure)
+- `derniere` — minutes avant la fermeture où l'on arrête d'accepter (15)
+- `pastilles` — heures montrées en boutons ; les suivantes vont dans la
+  liste déroulante (6)
+- `horaires` — ouverture par jour, `0` = dimanche … `6` = samedi
+
+Ce qui donne, concrètement : à 11h07 un mardi, la première heure proposée
+est 11h30, la dernière 20h15. Avant l'ouverture, les heures partent de
+06h30. Après la dernière heure acceptable, la page passe au jour suivant et
+l'annonce au client. Un jour retiré de `horaires` devient un jour sans
+retrait — utile pour les fermetures annuelles.
+
+Le bouton « Dès que c'est prêt » n'apparaît que si le café est ouvert à cet
+instant. L'heure arrive toujours en français dans le message WhatsApp, même
+si le client a commandé en allemand.
+
+Une réserve : le calcul se fait sur l'horloge du téléphone du client. Un
+voyageur dont le téléphone est resté sur un autre fuseau verra des heures
+décalées. Les téléphones règlent leur fuseau automatiquement, le cas est
+rare, mais il existe.
+
 ## Publier
 
 ```bash

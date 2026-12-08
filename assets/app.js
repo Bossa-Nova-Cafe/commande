@@ -7,6 +7,13 @@
   var C = window.BOSSA_CONFIG || {};
   var FRAIS = typeof M.frais_livraison === "number" ? M.frais_livraison : 0;
 
+  var R = M.retrait || {};
+  var PREP = typeof R.preparation === "number" ? R.preparation : 10;
+  var PAS = typeof R.pas === "number" ? R.pas : 15;
+  var MARGE = typeof R.derniere === "number" ? R.derniere : 15;
+  var PASTILLES = typeof R.pastilles === "number" ? R.pastilles : 6;
+  var HOR = R.horaires || {};
+
   var LANGUES = ["fr", "en", "de", "pt", "es", "it"];
   var I = window.BOSSA_I18N || { fr: {} };
 
@@ -22,6 +29,8 @@
   var etat = {
     mode: C.retrait === false ? "livraison" : "retrait",
     creneau: null,
+    heure: null,        // retrait : minutes depuis minuit, ou "asap"
+    jourRetrait: null,  // le jour auquel ces heures se rapportent
     panier: {},
     langue: langueDepart()
   };
@@ -171,7 +180,7 @@
     var l2 = el("div", "ligne");
     l2.appendChild(el("span", null, etat.mode === "livraison"
       ? T("l_livraison") + (etat.creneau ? " · " + etat.creneau : "")
-      : T("l_retrait")));
+      : T("l_retrait") + (etat.heure != null ? " · " + heureChoisie() : "")));
     l2.appendChild(el("span", null, etat.mode === "livraison" ? chf(FRAIS) : T("gratuit")));
     sous.appendChild(l2);
     hote.appendChild(sous);
@@ -182,6 +191,76 @@
     hote.appendChild(tot);
 
     majBouton();
+  }
+
+  /* --- heures de retrait --- */
+
+  function enMinutes(txt) {
+    var m = String(txt).split(":");
+    return parseInt(m[0], 10) * 60 + parseInt(m[1] || "0", 10);
+  }
+  function enHeure(min, sep) {
+    var h = Math.floor(min / 60), m = min % 60;
+    return (h < 10 ? "0" : "") + h + (sep || ":") + (m < 10 ? "0" : "") + m;
+  }
+  function nomJour(date, lang) {
+    try {
+      return new Intl.DateTimeFormat(lang === "fr" ? "fr-CH" : lang, { weekday: "long" }).format(date);
+    } catch (e) { return ""; }
+  }
+
+  /* Les heures de retrait proposées. On part de maintenant plus le temps de
+     préparation, arrondi au quart d'heure suivant, et on s'arrête avant la
+     fermeture. Si le café est fermé ou s'il est trop tard, on cherche le
+     prochain jour ouvert — le client peut commander pour demain matin. */
+  function heuresRetrait(quand) {
+    var now = quand || new Date();
+    for (var d = 0; d < 8; d++) {
+      var jour = new Date(now.getTime());
+      jour.setDate(jour.getDate() + d);
+      var plage = HOR[String(jour.getDay())];
+      if (!plage) continue;
+      var ouverture = enMinutes(plage[0]);
+      var dernier = enMinutes(plage[1]) - MARGE;
+      var premier = ouverture;
+      var toutDeSuite = false;
+      if (d === 0) {
+        var m = now.getHours() * 60 + now.getMinutes();
+        if (m + PREP > ouverture) {
+          premier = Math.ceil((m + PREP) / PAS) * PAS;
+          toutDeSuite = m >= ouverture && premier <= dernier;
+        }
+      }
+      if (premier > dernier) continue;
+      var liste = [];
+      for (var t = premier; t <= dernier; t += PAS) liste.push(t);
+      return { jour: jour, decalage: d, liste: liste, toutDeSuite: toutDeSuite, ouverture: ouverture };
+    }
+    return { jour: null, decalage: -1, liste: [], toutDeSuite: false, ouverture: 0 };
+  }
+
+  function libelleJour(h, lang) {
+    if (h.decalage <= 0) return "";
+    if (h.decalage === 1) return lang === "fr" ? "demain" : T("demain");
+    return nomJour(h.jour, lang);
+  }
+
+  /* L'heure choisie, pour l'affichage client. */
+  function heureChoisie() {
+    if (etat.heure === "asap") return T("asap_court");
+    if (typeof etat.heure === "number") return enHeure(etat.heure, T("heure_sep"));
+    return "";
+  }
+
+  /* L'heure choisie, en français, pour le message qui arrive au café. */
+  function heureFr() {
+    var h = heuresRetrait();
+    var j = libelleJour(h, "fr");
+    if (etat.heure === "asap") return "dès que possible (~" + PREP + " min)";
+    if (typeof etat.heure === "number") {
+      return (j ? j + " " : "") + enHeure(etat.heure, "h");
+    }
+    return "";
   }
 
   /* --- mode et créneaux --- */
@@ -211,6 +290,7 @@
       b.addEventListener("click", function () {
         etat.mode = c.id;
         if (c.id === "retrait") etat.creneau = null;
+        if (c.id === "livraison") etat.heure = null;
         dessinerModes(); dessinerEncadre(); dessinerPanier();
       });
       hote.appendChild(b);
@@ -227,6 +307,75 @@
       p.appendChild(el("strong", null, T("train_fort") + " "));
       p.appendChild(document.createTextNode(T("train_suite")));
       box.appendChild(p);
+
+      var h = heuresRetrait();
+      etat.jourRetrait = h.jour;
+      /* Le temps passe pendant que le client commande : une heure devenue
+         impossible est effacée plutôt que laissée cochée. */
+      if (typeof etat.heure === "number" && h.liste.indexOf(etat.heure) < 0) etat.heure = null;
+      if (etat.heure === "asap" && !h.toutDeSuite) etat.heure = null;
+
+      if (!h.liste.length) {
+        box.appendChild(el("p", "ferme", T("ferme")));
+      } else {
+        if (h.decalage > 0) {
+          box.appendChild(el("p", "ferme", T("retrait_jour", {
+            jour: libelleJour(h, etat.langue),
+            heure: enHeure(h.ouverture, T("heure_sep"))
+          })));
+        }
+        box.appendChild(el("p", "quand", T("retrait_quand")));
+        var gh = el("div", "creneaux");
+        gh.setAttribute("role", "group");
+        gh.setAttribute("aria-label", T("aria_heures"));
+        if (h.toutDeSuite) {
+          var ba = el("button", "asap", T("asap", { min: PREP }));
+          ba.type = "button";
+          ba.setAttribute("aria-pressed", String(etat.heure === "asap"));
+          ba.addEventListener("click", function () {
+            etat.heure = "asap"; dessinerEncadre(); dessinerPanier();
+          });
+          gh.appendChild(ba);
+        }
+        /* Un café de gare se commande pour tout de suite ou pour bientôt.
+           On montre les prochaines heures en boutons ; les suivantes, plus
+           rares, restent accessibles dans une liste plutôt qu'en un mur de
+           pastilles illisible sur un téléphone. */
+        var proches = h.liste.slice(0, PASTILLES);
+        var lointaines = h.liste.slice(PASTILLES);
+        if (typeof etat.heure === "number" && proches.indexOf(etat.heure) < 0) proches.push(etat.heure);
+
+        proches.forEach(function (min) {
+          var bh = el("button", null, enHeure(min, T("heure_sep")));
+          bh.type = "button";
+          bh.setAttribute("aria-pressed", String(etat.heure === min));
+          bh.addEventListener("click", function () {
+            etat.heure = min; dessinerEncadre(); dessinerPanier();
+          });
+          gh.appendChild(bh);
+        });
+        box.appendChild(gh);
+
+        if (lointaines.length) {
+          var sel = el("select", "plus-tard");
+          sel.setAttribute("aria-label", T("aria_heures"));
+          var vide = el("option", null, T("plus_tard"));
+          vide.value = "";
+          sel.appendChild(vide);
+          lointaines.forEach(function (min) {
+            var o = el("option", null, enHeure(min, T("heure_sep")));
+            o.value = String(min);
+            if (etat.heure === min) o.selected = true;
+            sel.appendChild(o);
+          });
+          sel.addEventListener("change", function () {
+            if (!sel.value) return;
+            etat.heure = parseInt(sel.value, 10);
+            dessinerEncadre(); dessinerPanier();
+          });
+          box.appendChild(sel);
+        }
+      }
     } else {
       box.appendChild(el("p", null, T("livr_rayon", { km: M.rayon_km || 1.5 })));
       var g = el("div", "creneaux");
@@ -308,6 +457,8 @@
   function manque() {
     if (!lignes().length) return T("m_panier");
     if (etat.mode === "livraison" && !etat.creneau) return T("m_creneau");
+    if (etat.mode === "retrait" && !heuresRetrait().liste.length) return T("ferme");
+    if (etat.mode === "retrait" && etat.heure == null) return T("m_heure");
     if (!$("#nom").value.trim()) return T("m_nom");
     if (!$("#tel").value.trim()) return T("m_tel");
     if (etat.mode === "livraison" && !$("#adresse").value.trim()) return T("m_adresse");
@@ -346,6 +497,7 @@
       t.push("Adresse : " + $("#adresse").value.trim());
     } else {
       t.push("Retrait au comptoir");
+      t.push("Heure : " + heureFr());
     }
     t.push("Total : " + chf(sousTotal() + fraisDus()));
     t.push("");
@@ -384,4 +536,10 @@
     });
     $("#annee").textContent = String(new Date().getFullYear());
   });
+
+  /* Exposé pour les tests automatiques : deux fonctions de calcul pur, qui ne
+     touchent ni au panier ni aux coordonnées du client. Elles permettent de
+     vérifier les heures de retrait à n'importe quelle date, sans navigateur. */
+  window.BOSSA_TEST = { heuresRetrait: heuresRetrait, enHeure: enHeure };
+
 })();

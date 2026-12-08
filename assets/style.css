@@ -11,8 +11,8 @@ img{max-width:100%;height:auto}
 
 header{background:var(--vert);padding:18px 0}
 .bar{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
-.logo{font-family:Chango,Poppins,sans-serif;font-size:30px;line-height:1;color:var(--or);letter-spacing:.5px}
-.adresse{font-size:12px;color:#C7DED0;margin-top:6px;letter-spacing:1.5px;text-transform:uppercase}
+.logo{display:block;width:min(252px,58vw);height:auto}
+.adresse{font-size:12px;color:#C7DED0;margin-top:9px;letter-spacing:1.5px;text-transform:uppercase}
 .langues{display:flex;gap:6px;flex-wrap:wrap}
 .langues button{min-height:34px;padding:0 12px;border-radius:999px;cursor:pointer;
   font:600 12.5px Poppins,sans-serif;border:1px solid rgba(199,222,208,.45);background:none;color:#C7DED0}

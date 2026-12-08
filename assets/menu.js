@@ -6,6 +6,7 @@
      preparation = minutes avant la première heure possible
      pas         = intervalle entre deux heures (15 = quarts d'heure)
      pastilles   = heures montrées en boutons ; le reste va dans la liste
+     jours_avance= jusqu'à combien de jours à l'avance on peut commander
      derniere    = minutes avant la fermeture où l'on arrête d'accepter
      horaires    = ouverture par jour, 0 = dimanche … 6 = samedi.
                    Retirer un jour = aucun retrait ce jour-là. */
@@ -24,6 +25,7 @@ window.BOSSA_MENU =
   "retrait": {
     "preparation": 10,
     "pastilles": 6,
+    "jours_avance": 30,
     "pas": 15,
     "derniere": 15,
     "horaires": {

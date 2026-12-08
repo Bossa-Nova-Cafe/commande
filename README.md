@@ -64,6 +64,7 @@ calcule les heures possibles elle-même, à partir du bloc `retrait` de
 - `derniere` — minutes avant la fermeture où l'on arrête d'accepter (15)
 - `pastilles` — heures montrées en boutons ; les suivantes vont dans la
   liste déroulante (6)
+- `jours_avance` — jusqu'à combien de jours à l'avance on peut commander (30)
 - `horaires` — ouverture par jour, `0` = dimanche … `6` = samedi
 
 Ce qui donne, concrètement : à 11h07 un mardi, la première heure proposée
@@ -71,6 +72,28 @@ est 11h30, la dernière 20h15. Avant l'ouverture, les heures partent de
 06h30. Après la dernière heure acceptable, la page passe au jour suivant et
 l'annonce au client. Un jour retiré de `horaires` devient un jour sans
 retrait — utile pour les fermetures annuelles.
+
+## Les commandes à l'avance
+
+Sous les heures, un champ de date : « Un apéro, un événement ? Commandez
+jusqu'à 30 jours à l'avance. » Le client choisit son jour, et la page
+recalcule les heures selon les horaires de ce jour-là — un dimanche propose
+08h00 à 15h45, un samedi dès 07h00. Un jour de fermeture le dit
+franchement.
+
+Le champ de date est celui du téléphone : le calendrier et les noms de mois
+viennent du système, dans la langue du client, sans code de notre part.
+
+Une note sous le champ invite à préciser les grandes quantités dans la
+remarque, et annonce un rappel pour confirmer.
+
+**Ce que la page ne fait pas**, et c'est à savoir : une commande pour dans
+trois semaines arrive comme toutes les autres, par un message WhatsApp. Il
+n'y a pas d'agenda, pas de rappel automatique, pas de relance la veille.
+Quelqu'un doit la noter quelque part. Pour un apéro de trente personnes,
+c'est le genre d'oubli qui coûte cher. Si ces commandes deviennent
+fréquentes, il faudra les écrire dans un vrai agenda — c'est faisable, mais
+cela demande un serveur, pas une page statique.
 
 Le bouton « Dès que c'est prêt » n'apparaît que si le café est ouvert à cet
 instant. L'heure arrive toujours en français dans le message WhatsApp, même

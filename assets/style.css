@@ -37,6 +37,13 @@ header{background:var(--vert);padding:18px 0}
 .creneaux button.asap{font-weight:600}
 .encadre .plus-tard{margin-top:12px;min-height:44px;padding:0 12px;border-radius:999px;
   border:1px solid var(--trait);background:#fff;font:400 15px Poppins,sans-serif;cursor:pointer}
+.apero{margin-top:18px;padding-top:16px;border-top:1px solid rgba(0,0,0,.08)}
+.apero p{font-size:14px}
+.apero .note-apero{margin-top:8px;color:#5A6B5E;font-size:13px}
+.date-retrait{margin-top:10px;min-height:44px;padding:0 12px;border-radius:12px;
+  border:1px solid var(--trait);background:#fff;font:400 15px Poppins,sans-serif}
+.retour-auj{margin:10px 0 0 10px;min-height:44px;padding:0 16px;border-radius:999px;
+  border:1px solid var(--trait);background:#fff;font:400 15px Poppins,sans-serif;cursor:pointer}
 .creneaux{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .creneaux button{min-height:44px;padding:0 20px;border-radius:999px;cursor:pointer;
   font:600 15px Poppins,sans-serif;border:1.5px solid var(--vert);background:#fff;color:var(--vert)}

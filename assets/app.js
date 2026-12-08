@@ -12,6 +12,7 @@
   var PAS = typeof R.pas === "number" ? R.pas : 15;
   var MARGE = typeof R.derniere === "number" ? R.derniere : 15;
   var PASTILLES = typeof R.pastilles === "number" ? R.pastilles : 6;
+  var AVANCE = typeof R.jours_avance === "number" ? R.jours_avance : 30;
   var HOR = R.horaires || {};
 
   var LANGUES = ["fr", "en", "de", "pt", "es", "it"];
@@ -30,6 +31,7 @@
     mode: C.retrait === false ? "livraison" : "retrait",
     creneau: null,
     heure: null,        // retrait : minutes depuis minuit, ou "asap"
+    date: null,         // retrait : "AAAA-MM-JJ" si le client a choisi un jour
     jourRetrait: null,  // le jour auquel ces heures se rapportent
     panier: {},
     langue: langueDepart()
@@ -209,58 +211,102 @@
     } catch (e) { return ""; }
   }
 
-  /* Les heures de retrait proposées. On part de maintenant plus le temps de
-     préparation, arrondi au quart d'heure suivant, et on s'arrête avant la
-     fermeture. Si le café est fermé ou s'il est trop tard, on cherche le
-     prochain jour ouvert — le client peut commander pour demain matin. */
-  function heuresRetrait(quand) {
+  function deuxChiffres(n) { return (n < 10 ? "0" : "") + n; }
+  function enISO(d) {
+    return d.getFullYear() + "-" + deuxChiffres(d.getMonth() + 1) + "-" + deuxChiffres(d.getDate());
+  }
+  function depuisISO(iso) {
+    var p = String(iso).split("-");
+    return new Date(+p[0], +p[1] - 1, +p[2], 12, 0, 0);   // midi : à l'abri des changements d'heure
+  }
+
+  /* Les heures possibles pour un jour donné. On part de l'ouverture, ou de
+     maintenant plus le temps de préparation si c'est aujourd'hui, et on
+     s'arrête avant la fermeture. */
+  function heuresDuJour(jour, now) {
+    var plage = HOR[String(jour.getDay())];
+    if (!plage) return { liste: [], toutDeSuite: false, ouverture: 0, ferme: true };
+    var ouverture = enMinutes(plage[0]);
+    var dernier = enMinutes(plage[1]) - MARGE;
+    var premier = ouverture;
+    var toutDeSuite = false;
+    if (enISO(jour) === enISO(now)) {
+      var m = now.getHours() * 60 + now.getMinutes();
+      if (m + PREP > ouverture) {
+        premier = Math.ceil((m + PREP) / PAS) * PAS;
+        toutDeSuite = m >= ouverture && premier <= dernier;
+      }
+    }
+    var liste = [];
+    for (var t = premier; t <= dernier; t += PAS) liste.push(t);
+    return { liste: liste, toutDeSuite: toutDeSuite, ouverture: ouverture, ferme: false };
+  }
+
+  /* Les heures proposées. Sans date choisie, on prend aujourd'hui, ou le
+     prochain jour ouvert s'il est trop tard — le client peut commander pour
+     demain matin. Avec une date, on s'en tient à ce jour-là : c'est le cas de
+     l'apéro ou de l'événement, commandé des jours à l'avance. */
+  function heuresRetrait(quand, iso) {
     var now = quand || new Date();
+    if (iso) {
+      var choisi = depuisISO(iso);
+      var h = heuresDuJour(choisi, now);
+      return {
+        jour: choisi, decalage: Math.round((depuisISO(enISO(choisi)) - depuisISO(enISO(now))) / 86400000),
+        liste: h.liste, toutDeSuite: h.toutDeSuite, ouverture: h.ouverture,
+        ferme: h.ferme, surDate: true
+      };
+    }
     for (var d = 0; d < 8; d++) {
       var jour = new Date(now.getTime());
       jour.setDate(jour.getDate() + d);
-      var plage = HOR[String(jour.getDay())];
-      if (!plage) continue;
-      var ouverture = enMinutes(plage[0]);
-      var dernier = enMinutes(plage[1]) - MARGE;
-      var premier = ouverture;
-      var toutDeSuite = false;
-      if (d === 0) {
-        var m = now.getHours() * 60 + now.getMinutes();
-        if (m + PREP > ouverture) {
-          premier = Math.ceil((m + PREP) / PAS) * PAS;
-          toutDeSuite = m >= ouverture && premier <= dernier;
-        }
-      }
-      if (premier > dernier) continue;
-      var liste = [];
-      for (var t = premier; t <= dernier; t += PAS) liste.push(t);
-      return { jour: jour, decalage: d, liste: liste, toutDeSuite: toutDeSuite, ouverture: ouverture };
+      var r = heuresDuJour(jour, now);
+      if (!r.liste.length) continue;
+      return { jour: jour, decalage: d, liste: r.liste, toutDeSuite: r.toutDeSuite,
+               ouverture: r.ouverture, ferme: false, surDate: false };
     }
-    return { jour: null, decalage: -1, liste: [], toutDeSuite: false, ouverture: 0 };
+    return { jour: null, decalage: -1, liste: [], toutDeSuite: false, ouverture: 0, ferme: true, surDate: false };
   }
+
+  /* Le point d'entrée de l'affichage : tient compte de la date choisie. */
+  function heures(quand) { return heuresRetrait(quand, etat.date); }
 
   function libelleJour(h, lang) {
     if (h.decalage <= 0) return "";
     if (h.decalage === 1) return lang === "fr" ? "demain" : T("demain");
+    /* Au-delà de la semaine, le nom du jour ne suffit plus : on donne la date. */
+    if (h.decalage > 6) return dateLongue(h.jour, lang);
     return nomJour(h.jour, lang);
+  }
+
+  function dateLongue(date, lang) {
+    try {
+      return new Intl.DateTimeFormat(lang === "fr" ? "fr-CH" : lang,
+        { weekday: "long", day: "numeric", month: "long" }).format(date);
+    } catch (e) { return enISO(date); }
   }
 
   /* L'heure choisie, pour l'affichage client. */
   function heureChoisie() {
     if (etat.heure === "asap") return T("asap_court");
-    if (typeof etat.heure === "number") return enHeure(etat.heure, T("heure_sep"));
-    return "";
+    if (typeof etat.heure !== "number") return "";
+    /* Une commande pour un autre jour doit porter son jour dans le panier :
+       une heure seule laisserait croire à un retrait du jour. */
+    var h = heures();
+    var j = libelleJour(h, etat.langue);
+    return (j ? j + " " : "") + enHeure(etat.heure, T("heure_sep"));
   }
 
   /* L'heure choisie, en français, pour le message qui arrive au café. */
   function heureFr() {
-    var h = heuresRetrait();
-    var j = libelleJour(h, "fr");
+    var h = heures();
     if (etat.heure === "asap") return "dès que possible (~" + PREP + " min)";
-    if (typeof etat.heure === "number") {
-      return (j ? j + " " : "") + enHeure(etat.heure, "h");
-    }
-    return "";
+    if (typeof etat.heure !== "number") return "";
+    /* Le café lit cette ligne : au-delà de demain, la date complète, sinon
+       le jour suffit. */
+    var j = h.decalage > 1 ? dateLongue(h.jour, "fr")
+          : (h.decalage === 1 ? "demain" : "");
+    return (j ? j + ", " : "") + enHeure(etat.heure, "h");
   }
 
   /* --- mode et créneaux --- */
@@ -297,6 +343,47 @@
     });
   }
 
+  /* Choisir un jour. Pour l'apéro et l'événement, commandés à l'avance :
+     le champ date du téléphone fait le calendrier, traduit par le système. */
+  function blocDate(h) {
+    var zone = el("div", "apero");
+    var p = el("p");
+    p.appendChild(el("strong", null, T("date_fort") + " "));
+    p.appendChild(document.createTextNode(T("date_suite", { jours: AVANCE })));
+    zone.appendChild(p);
+
+    var now = new Date();
+    var maxi = new Date(now.getTime());
+    maxi.setDate(maxi.getDate() + AVANCE);
+
+    var champ = el("input", "date-retrait");
+    champ.type = "date";
+    champ.min = enISO(now);
+    champ.max = enISO(maxi);
+    champ.value = etat.date || (h.jour ? enISO(h.jour) : enISO(now));
+    champ.setAttribute("aria-label", T("date_label"));
+    champ.addEventListener("change", function () {
+      if (!champ.value) { etat.date = null; }
+      else { etat.date = champ.value; }
+      etat.heure = null;               // l'heure d'hier ne vaut rien demain
+      dessinerEncadre(); dessinerPanier();
+    });
+    zone.appendChild(champ);
+
+    if (etat.date) {
+      var retour = el("button", "retour-auj", T("date_aujourdhui"));
+      retour.type = "button";
+      retour.addEventListener("click", function () {
+        etat.date = null; etat.heure = null;
+        dessinerEncadre(); dessinerPanier();
+      });
+      zone.appendChild(retour);
+    }
+
+    zone.appendChild(el("p", "note-apero", T("date_note")));
+    return zone;
+  }
+
   function dessinerEncadre() {
     var hote = $("#encadre");
     hote.textContent = "";
@@ -308,7 +395,7 @@
       p.appendChild(document.createTextNode(T("train_suite")));
       box.appendChild(p);
 
-      var h = heuresRetrait();
+      var h = heures();
       etat.jourRetrait = h.jour;
       /* Le temps passe pendant que le client commande : une heure devenue
          impossible est effacée plutôt que laissée cochée. */
@@ -316,13 +403,22 @@
       if (etat.heure === "asap" && !h.toutDeSuite) etat.heure = null;
 
       if (!h.liste.length) {
-        box.appendChild(el("p", "ferme", T("ferme")));
+        box.appendChild(el("p", "ferme",
+          h.surDate ? (h.ferme ? T("date_ferme") : T("date_tard")) : T("ferme")));
       } else {
         if (h.decalage > 0) {
-          box.appendChild(el("p", "ferme", T("retrait_jour", {
-            jour: libelleJour(h, etat.langue),
-            heure: enHeure(h.ouverture, T("heure_sep"))
-          })));
+          /* Date choisie par le client : on confirme son jour et la plage.
+             Jour trouvé tout seul parce qu'il est trop tard : on explique. */
+          box.appendChild(el("p", "ferme", h.surDate
+            ? T("date_retenue", {
+                jour: libelleJour(h, etat.langue),
+                debut: enHeure(h.liste[0], T("heure_sep")),
+                fin: enHeure(h.liste[h.liste.length - 1], T("heure_sep"))
+              })
+            : T("retrait_jour", {
+                jour: libelleJour(h, etat.langue),
+                heure: enHeure(h.ouverture, T("heure_sep"))
+              })));
         }
         box.appendChild(el("p", "quand", T("retrait_quand")));
         var gh = el("div", "creneaux");
@@ -376,6 +472,8 @@
           box.appendChild(sel);
         }
       }
+
+      box.appendChild(blocDate(h));
     } else {
       box.appendChild(el("p", null, T("livr_rayon", { km: M.rayon_km || 1.5 })));
       var g = el("div", "creneaux");
@@ -457,7 +555,10 @@
   function manque() {
     if (!lignes().length) return T("m_panier");
     if (etat.mode === "livraison" && !etat.creneau) return T("m_creneau");
-    if (etat.mode === "retrait" && !heuresRetrait().liste.length) return T("ferme");
+    if (etat.mode === "retrait" && !heures().liste.length) {
+      var hv = heures();
+      return hv.surDate ? (hv.ferme ? T("date_ferme") : T("date_tard")) : T("ferme");
+    }
     if (etat.mode === "retrait" && etat.heure == null) return T("m_heure");
     if (!$("#nom").value.trim()) return T("m_nom");
     if (!$("#tel").value.trim()) return T("m_tel");
@@ -540,6 +641,6 @@
   /* Exposé pour les tests automatiques : deux fonctions de calcul pur, qui ne
      touchent ni au panier ni aux coordonnées du client. Elles permettent de
      vérifier les heures de retrait à n'importe quelle date, sans navigateur. */
-  window.BOSSA_TEST = { heuresRetrait: heuresRetrait, enHeure: enHeure };
+  window.BOSSA_TEST = { heuresRetrait: heuresRetrait, enHeure: enHeure, enISO: enISO };
 
 })();

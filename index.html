@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bossa Nova — Commander en ligne | Vevey</title>
+<meta name="description" content="Commandez directement au Bossa Nova, Place de la Gare 3 à Vevey. Retrait au comptoir ou livraison. Sans commission.">
+<meta property="og:title" content="Bossa Nova — Commander en ligne">
+<meta property="og:description" content="Retrait au comptoir ou livraison, Place de la Gare 3, Vevey. Sans commission.">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chango&family=Poppins:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <div>
+      <div class="logo">Bossa Nova</div>
+      <div class="adresse">Place de la Gare 3 · 1800 Vevey</div>
+    </div>
+    <nav class="langues" aria-label="Langue">
+      <button type="button" aria-current="true">FR</button>
+      <button type="button">EN</button>
+      <button type="button">DE</button>
+      <button type="button">PT</button>
+      <button type="button">ES</button>
+      <button type="button">IT</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <h1>Commandez directement au Bossa Nova</h1>
+    <p>Sans intermédiaire et sans commission. Le prix que vous payez est le prix du comptoir.</p>
+  </div>
+
+  <div class="wrap">
+    <div id="modes" class="modes"></div>
+    <div id="encadre"></div>
+  </div>
+
+  <div class="wrap colonnes">
+    <div id="carte" class="carte"></div>
+
+    <aside>
+      <h2>Votre commande</h2>
+      <div id="panier"></div>
+
+      <div style="margin-top:20px">
+        <label for="nom" style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">Nom</label>
+        <input id="nom" type="text" autocomplete="name" required
+               style="width:100%;min-height:44px;padding:0 12px;border:1px solid var(--trait);border-radius:10px;font:400 15px Poppins,sans-serif">
+
+        <label for="tel" style="display:block;font-size:13px;font-weight:600;margin:12px 0 4px">Téléphone</label>
+        <input id="tel" type="tel" autocomplete="tel" required
+               style="width:100%;min-height:44px;padding:0 12px;border:1px solid var(--trait);border-radius:10px;font:400 15px Poppins,sans-serif">
+
+        <div id="champ-adresse" hidden>
+          <label for="adresse" style="display:block;font-size:13px;font-weight:600;margin:12px 0 4px">Adresse de livraison</label>
+          <input id="adresse" type="text" autocomplete="street-address"
+                 style="width:100%;min-height:44px;padding:0 12px;border:1px solid var(--trait);border-radius:10px;font:400 15px Poppins,sans-serif">
+        </div>
+
+        <label for="remarque" style="display:block;font-size:13px;font-weight:600;margin:12px 0 4px">Remarque <span style="font-weight:400;color:var(--gris)">(facultatif)</span></label>
+        <textarea id="remarque" rows="2"
+                  style="width:100%;padding:10px 12px;border:1px solid var(--trait);border-radius:10px;font:400 15px Poppins,sans-serif;resize:vertical"></textarea>
+      </div>
+
+      <button id="payer" class="payer" type="button" disabled>Commander</button>
+      <p id="confirme" class="mention" hidden>Merci, votre commande est partie. Nous vous confirmons l’heure par message.</p>
+      <p class="mention">Paiement au comptoir ou à la livraison. Vous recevez la confirmation sur WhatsApp.</p>
+
+      <div class="sanscom">
+        <p><strong>0 % de commission.</strong> Aucune plateforme ne prélève sur cette commande.</p>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap pied">
+    <div>
+      <strong>Horaires</strong>
+      Lundi – vendredi 06h30 – 20h30<br>
+      Samedi 07h00 – 20h30<br>
+      Dimanche 08h00 – 16h00
+    </div>
+    <div>
+      <strong>Une question</strong>
+      WhatsApp <a href="https://wa.me/41766390495">+41 76 639 04 95</a><br>
+      <a href="mailto:vevey@bossanova-cafe.ch">vevey@bossanova-cafe.ch</a>
+    </div>
+    <div>
+      <strong>Sur place</strong>
+      Place de la Gare 3<br>
+      1800 Vevey
+    </div>
+    <div>
+      <strong>Aussi au Bossa Nova</strong>
+      <a href="https://bossa-nova-cafe.github.io/bossa-nova-reservations/">Réserver une soirée</a><br>
+      <a href="https://bossa-nova-cafe.github.io/soirees/">La Festa du Bossa Nova</a>
+    </div>
+  </div>
+  <div class="wrap" style="margin-top:22px;font-size:12px;opacity:.7">
+    © <span id="annee"></span> Bossa Nova Café Sàrl · Place de la Gare 3, 1800 Vevey
+  </div>
+</footer>
+
+<script src="assets/config.js"></script>
+<script src="assets/menu.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

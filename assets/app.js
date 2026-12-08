@@ -213,22 +213,31 @@
   }
 
   /* --- validation et envoi --- */
+  /* Ce qui empêche l'envoi, dit en clair au client. null = tout est bon. */
   function manque() {
-    if (!lignes().length) return "panier vide";
-    if (!$("#nom").value.trim()) return "nom manquant";
-    if (!$("#tel").value.trim()) return "téléphone manquant";
-    if (etat.mode === "livraison") {
-      if (!etat.creneau) return "créneau non choisi";
-      if (!$("#adresse").value.trim()) return "adresse manquante";
-    }
+    if (!lignes().length) return "Ajoutez d\u2019abord un plat de la carte.";
+    if (etat.mode === "livraison" && !etat.creneau) return "Choisissez une heure de livraison.";
+    if (!$("#nom").value.trim()) return "Indiquez votre nom.";
+    if (!$("#tel").value.trim()) return "Indiquez votre num\u00e9ro de t\u00e9l\u00e9phone.";
+    if (etat.mode === "livraison" && !$("#adresse").value.trim()) return "Indiquez votre adresse de livraison.";
     return null;
   }
 
   function majBouton() {
     var b = $("#payer");
     if (!b) return;
-    b.disabled = !!manque();
+    var pb = manque();
+    b.disabled = !!pb;
     b.textContent = etat.mode === "livraison" ? "Envoyer la commande" : "Commander et venir chercher";
+
+    var m = $("#manquant");
+    if (m) {
+      m.textContent = pb || "";
+      m.hidden = !pb;
+    }
+    /* La confirmation de la commande précédente ne doit pas traîner. */
+    var c = $("#confirme");
+    if (c) c.hidden = true;
   }
 
   function texteCommande() {
@@ -256,7 +265,7 @@
 
   function envoyer() {
     var pb = manque();
-    if (pb) { console.warn("[Bossa Nova] envoi refusé : " + pb); return; }
+    if (pb) { majBouton(); return; }
 
     if (C.destination === "firebase" && C.firebase && C.firebase.projectId) {
       console.info("[Bossa Nova] destination firebase — brancher l’écriture Firestore ici.");

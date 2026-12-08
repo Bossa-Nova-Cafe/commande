@@ -70,6 +70,7 @@ aside h2{margin:0 0 18px;font-size:18px;font-weight:700}
   border-radius:999px;font:700 16px Poppins,sans-serif;cursor:pointer}
 .payer:disabled{background:var(--trait);color:var(--gris);cursor:not-allowed}
 .mention{margin:16px 0 0;font-size:12.5px;color:var(--gris)}
+.manquant{margin:10px 0 0;font-size:13.5px;font-weight:500;color:#8A5A00;text-align:center}
 .sanscom{margin-top:18px;padding:14px 16px;background:#F4EEF7;border-radius:12px}
 .sanscom p{margin:0;font-size:12.5px;color:#43265B}
 

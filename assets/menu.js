@@ -299,6 +299,12 @@ window.BOSSA_MENU =
             "it": "Pomodorini, mozzarella",
             "en": "Cherry tomatoes, mozzarella",
             "pt": "Tomate-cereja, mussarela"
+          },
+          "promo": {
+            "type": "chf",
+            "valeur": 5,
+            "du": "2026-12-20",
+            "au": "2027-02-28"
           }
         },
         {
@@ -311,6 +317,12 @@ window.BOSSA_MENU =
             "it": "Pomodorini, mozzarella, prosciutto cotto",
             "en": "Cherry tomatoes, mozzarella, ham",
             "pt": "Tomate-cereja, mussarela, presunto"
+          },
+          "promo": {
+            "type": "chf",
+            "valeur": 5,
+            "du": "2026-12-20",
+            "au": "2027-02-28"
           }
         },
         {
@@ -323,6 +335,12 @@ window.BOSSA_MENU =
             "it": "Pomodorini, mozzarella, prosciutto crudo",
             "en": "Cherry tomatoes, mozzarella, cured ham",
             "pt": "Tomate-cereja, mussarela, presunto cru"
+          },
+          "promo": {
+            "type": "chf",
+            "valeur": 5,
+            "du": "2026-12-20",
+            "au": "2027-02-28"
           }
         },
         {
@@ -335,6 +353,12 @@ window.BOSSA_MENU =
             "it": "Pomodorini, mozzarella, salame piccante",
             "en": "Cherry tomatoes, mozzarella, spicy salami",
             "pt": "Tomate-cereja, mussarela, salame picante"
+          },
+          "promo": {
+            "type": "chf",
+            "valeur": 5,
+            "du": "2026-12-20",
+            "au": "2027-02-28"
           }
         },
         {
@@ -347,6 +371,12 @@ window.BOSSA_MENU =
             "it": "Mozzarella, burrata, confettura di fichi, prosciutto crudo",
             "en": "Mozzarella, burrata, fig jam, cured ham",
             "pt": "Mussarela, burrata, geleia de figo, presunto cru"
+          },
+          "promo": {
+            "type": "chf",
+            "valeur": 5,
+            "du": "2026-12-20",
+            "au": "2027-02-28"
           }
         }
       ]

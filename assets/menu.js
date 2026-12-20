@@ -163,7 +163,7 @@ window.BOSSA_MENU =
         },
         {
           "nom": "Mini coxinha",
-          "desc": "Croustillante, farcie au poulet effiloché et catupiry (fromage)",
+          "desc": "Croustillante, farcie au poulet effiloché",
           "prix": 2.2,
           "dispo": true,
           "trad": {
@@ -176,7 +176,7 @@ window.BOSSA_MENU =
         },
         {
           "nom": "Empada",
-          "desc": "Tourte brésilienne au poulet effiloché et au fromage",
+          "desc": "Tourte brésilienne au poulet effiloché",
           "prix": 5.9,
           "dispo": true,
           "trad": {

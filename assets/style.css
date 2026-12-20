@@ -59,12 +59,23 @@ section.bloc{margin-bottom:36px}
 .plat{display:flex;gap:16px;align-items:flex-start;padding:16px 0;border-bottom:1px solid var(--trait)}
 .plat-photo{flex:0 0 auto;width:72px;height:72px;border-radius:50%;object-fit:cover;
   background:#EFEAE0;display:block}
-@media (max-width:480px){.plat-photo{width:60px;height:60px}}
 .plat-texte{flex:1 1 auto;min-width:0}
 .plat h3{margin:0;font-size:16px;font-weight:600}
 .plat p{margin:5px 0 0;font-size:14px;color:var(--gris)}
 .plat-prix{flex:0 0 auto;text-align:right}
 .plat-prix b{display:block;font-size:16px;font-weight:600;white-space:nowrap}
+
+/* Sur un téléphone, le prix et le bouton descendent sur leur propre ligne :
+   la description récupère la largeur, et la photo peut respirer. */
+@media (max-width:560px){
+  .plat.avec-photo{flex-wrap:wrap;gap:14px;row-gap:12px}
+  .plat.avec-photo .plat-photo{width:96px;height:96px}
+  .plat.avec-photo .plat-texte{flex:1 1 150px}
+  .plat.avec-photo .plat-prix{flex:1 0 100%;display:flex;align-items:center;
+    justify-content:flex-end;gap:18px}
+  .plat.avec-photo .plat-prix b{display:inline-block}
+  .plat.avec-photo .plat-prix .ajouter{margin-top:0}
+}
 .ajouter{margin-top:8px;min-height:44px;min-width:88px;padding:0 18px;border:1.5px solid var(--vert);
   background:none;color:var(--vert);border-radius:999px;font:600 14px Poppins,sans-serif;cursor:pointer}
 .ajouter:hover{background:var(--vert);color:#fff}

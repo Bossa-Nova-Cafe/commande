@@ -97,7 +97,7 @@
       bloc.appendChild(t);
 
       plats.forEach(function (p) {
-        var art = el("article", "plat");
+        var art = el("article", p.photo ? "plat avec-photo" : "plat");
         if (p.photo) {
           var vignette = document.createElement("img");
           vignette.className = "plat-photo";

@@ -586,7 +586,7 @@ window.BOSSA_MENU =
           "nom": "Cheesecake sans gluten",
           "desc": "Dattes, amandes & avoine",
           "prix": 4.5,
-          "dispo": true,
+          "dispo": false,
           "trad": {
             "de": "Datteln, Mandeln & Hafer",
             "it": "Datteri, mandorle e avena",
@@ -610,7 +610,7 @@ window.BOSSA_MENU =
           "nom": "Gâteau brésilien à la carotte",
           "desc": "À la carotte, nappé d’une sauce au chocolat fondant",
           "prix": 4.5,
-          "dispo": true,
+          "dispo": false,
           "trad": {
             "de": "Mit Karotten, überzogen mit zartschmelzender Schokoladensauce",
             "it": "Alla carota, ricoperta da una salsa al cioccolato fondente",

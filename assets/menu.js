@@ -33,6 +33,10 @@ window.BOSSA_MENU =
     "pas": 15,
     "derniere": 15,
     "horaires": {
+      "0": [
+        "08:00",
+        "16:00"
+      ],
       "1": [
         "06:30",
         "20:30"
@@ -56,10 +60,6 @@ window.BOSSA_MENU =
       "6": [
         "07:00",
         "20:30"
-      ],
-      "0": [
-        "08:00",
-        "16:00"
       ]
     }
   },
@@ -132,14 +132,15 @@ window.BOSSA_MENU =
         {
           "nom": "Pão de queijo (maison)",
           "desc": "Le pain brésilien au fromage, à base de fécule de manioc",
-          "prix": 2.0,
+          "prix": 2,
           "dispo": true,
           "trad": {
             "de": "Das brasilianische Käsebrötchen aus Maniokstärke",
             "it": "Il panino brasiliano al formaggio, a base di amido di manioca",
             "en": "The Brazilian cheese bread, made with cassava starch",
             "pt": "O pãozinho de queijo brasileiro, feito com polvilho"
-          }
+          },
+          "photo": "assets/photos/pao-de-queijo-maison.jpg"
         },
         {
           "nom": "Coxinha au catupiry",
@@ -318,7 +319,7 @@ window.BOSSA_MENU =
         {
           "nom": "Feijoada",
           "desc": "Le plat national. Haricots noirs mijotés avec de la viande de porc, riz blanc, farofa (farine de manioc grillée), feuilles de chou sautées et tranches d’orange",
-          "prix": 25.0,
+          "prix": 25,
           "dispo": true,
           "photo": "assets/photos/feijoada.jpg",
           "trad": {
@@ -331,7 +332,7 @@ window.BOSSA_MENU =
         {
           "nom": "Carne Maluca — Bœuf effiloché",
           "desc": "Une spécialité du Minas Gerais. Bœuf mijoté lentement, effiloché et cuisiné maison avec oignons, poivrons et épices. Servi au choix avec du riz blanc ou dans une focaccia",
-          "prix": 22.0,
+          "prix": 22,
           "dispo": true,
           "photo": "assets/photos/carne-maluca.jpg",
           "trad": {
@@ -393,7 +394,7 @@ window.BOSSA_MENU =
         {
           "nom": "Croissant nature",
           "desc": "Au beurre, doré et croustillant",
-          "prix": 2.0,
+          "prix": 2,
           "dispo": true,
           "trad": {
             "de": "Mit Butter, goldbraun und knusprig",
@@ -543,7 +544,7 @@ window.BOSSA_MENU =
         {
           "nom": "Chocolat chaud Madagascar",
           "desc": "Chocolat noir 64 % d’origine de Madagascar, intense et onctueux. Supplément crème chantilly ou lait végétal + 0,50",
-          "prix": 6.0,
+          "prix": 6,
           "dispo": true,
           "photo": "assets/photos/chocolat-chaud.jpg",
           "trad": {
@@ -556,19 +557,19 @@ window.BOSSA_MENU =
         {
           "nom": "Espresso",
           "desc": "",
-          "prix": 4.0,
+          "prix": 4,
           "dispo": true
         },
         {
           "nom": "Café",
           "desc": "",
-          "prix": 4.0,
+          "prix": 4,
           "dispo": true
         },
         {
           "nom": "Ristretto",
           "desc": "",
-          "prix": 4.0,
+          "prix": 4,
           "dispo": true
         },
         {
@@ -838,7 +839,7 @@ window.BOSSA_MENU =
         {
           "nom": "Saint-Saphorin — Lavaux · blanc (bouteille)",
           "desc": "Sélection vaudoise",
-          "prix": 41.0,
+          "prix": 41,
           "dispo": true,
           "trad": {
             "de": "Waadtländer Auswahl",
@@ -850,7 +851,7 @@ window.BOSSA_MENU =
         {
           "nom": "Assemblage La Côte · rouge (bouteille)",
           "desc": "Sélection vaudoise",
-          "prix": 43.0,
+          "prix": 43,
           "dispo": true,
           "trad": {
             "de": "Waadtländer Auswahl",
@@ -862,7 +863,7 @@ window.BOSSA_MENU =
         {
           "nom": "Gamay La Côte AOC · rosé (bouteille)",
           "desc": "Sélection vaudoise",
-          "prix": 40.0,
+          "prix": 40,
           "dispo": true,
           "trad": {
             "de": "Waadtländer Auswahl",
@@ -874,19 +875,19 @@ window.BOSSA_MENU =
         {
           "nom": "L’Escarelle, Provence · rosé (bouteille)",
           "desc": "",
-          "prix": 43.0,
+          "prix": 43,
           "dispo": true
         },
         {
           "nom": "Prosecco (bouteille)",
           "desc": "",
-          "prix": 44.0,
+          "prix": 44,
           "dispo": true
         },
         {
           "nom": "Champagne Canard-Duchêne (bouteille)",
           "desc": "",
-          "prix": 89.0,
+          "prix": 89,
           "dispo": true
         },
         {
@@ -916,7 +917,7 @@ window.BOSSA_MENU =
         {
           "nom": "Gamay La Côte AOC · rosé (1 dl)",
           "desc": "Sélection vaudoise",
-          "prix": 6.0,
+          "prix": 6,
           "dispo": false,
           "trad": {
             "de": "Waadtländer Auswahl",

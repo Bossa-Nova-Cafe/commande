@@ -706,7 +706,7 @@ window.BOSSA_MENU =
           "nom": "Thés et infusions bio",
           "desc": "Thé noir, thé vert, camomille, menthe poivrée, verveine",
           "prix": 4.5,
-          "dispo": true,
+          "dispo": false,
           "trad": {
             "de": "Schwarztee, Grüntee, Kamille, Pfefferminze, Eisenkraut",
             "it": "Tè nero, tè verde, camomilla, menta piperita, verbena",
@@ -724,7 +724,7 @@ window.BOSSA_MENU =
           "nom": "Jus d’orange frais 2 dl",
           "desc": "100 % naturel, pressé à la minute",
           "prix": 6.5,
-          "dispo": false,
+          "dispo": true,
           "trad": {
             "de": "100 % natürlich, frisch gepresst",
             "it": "100 % naturale, spremuto al momento",
@@ -736,7 +736,7 @@ window.BOSSA_MENU =
           "nom": "Jus d’orange frais 3 dl",
           "desc": "100 % naturel, pressé à la minute",
           "prix": 8.5,
-          "dispo": false,
+          "dispo": true,
           "trad": {
             "de": "100 % natürlich, frisch gepresst",
             "it": "100 % naturale, spremuto al momento",
@@ -808,19 +808,19 @@ window.BOSSA_MENU =
           "nom": "Eau tonique S. Pellegrino 2 dl",
           "desc": "",
           "prix": 4.5,
-          "dispo": true
+          "dispo": false
         },
         {
           "nom": "Ginger Beer S. Pellegrino 2 dl",
           "desc": "",
           "prix": 4.8,
-          "dispo": true
+          "dispo": false
         },
         {
           "nom": "Sanbitter Rosso 1 dl",
           "desc": "",
           "prix": 4.5,
-          "dispo": true
+          "dispo": false
         },
         {
           "nom": "El Tony Maté 3,3 dl",

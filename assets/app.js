@@ -98,6 +98,17 @@
 
       plats.forEach(function (p) {
         var art = el("article", "plat");
+        if (p.photo) {
+          var vignette = document.createElement("img");
+          vignette.className = "plat-photo";
+          vignette.src = p.photo;
+          vignette.alt = "";
+          vignette.loading = "lazy";
+          vignette.decoding = "async";
+          vignette.width = 72; vignette.height = 72;
+          vignette.addEventListener("error", function () { art.removeChild(vignette); });
+          art.appendChild(vignette);
+        }
         var txt = el("div", "plat-texte");
         txt.appendChild(el("h3", null, p.nom));
         if (p.desc) txt.appendChild(el("p", null, p.desc));

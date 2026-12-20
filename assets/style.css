@@ -57,11 +57,14 @@ section.bloc{margin-bottom:36px}
 .bloc-titre h2{margin:0;font-size:22px;font-weight:700}
 .bloc-titre em{font-style:normal;font-size:13px;color:var(--gris)}
 .plat{display:flex;gap:16px;align-items:flex-start;padding:16px 0;border-bottom:1px solid var(--trait)}
+.plat-photo{flex:0 0 auto;width:72px;height:72px;border-radius:50%;object-fit:cover;
+  background:#EFEAE0;display:block}
+@media (max-width:480px){.plat-photo{width:60px;height:60px}}
 .plat-texte{flex:1 1 auto;min-width:0}
 .plat h3{margin:0;font-size:16px;font-weight:600}
 .plat p{margin:5px 0 0;font-size:14px;color:var(--gris)}
 .plat-prix{flex:0 0 auto;text-align:right}
-.plat-prix b{font-size:16px;font-weight:600;white-space:nowrap}
+.plat-prix b{display:block;font-size:16px;font-weight:600;white-space:nowrap}
 .ajouter{margin-top:8px;min-height:44px;min-width:88px;padding:0 18px;border:1.5px solid var(--vert);
   background:none;color:var(--vert);border-radius:999px;font:600 14px Poppins,sans-serif;cursor:pointer}
 .ajouter:hover{background:var(--vert);color:#fff}

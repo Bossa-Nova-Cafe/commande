@@ -1,6 +1,8 @@
 /* Carte du Bossa Nova. Mets le prix en francs dans "prix".
    null = le plat ne s'affiche pas encore sur le site.
    "dispo": false = masquer un plat sans le supprimer.
+   "photo" = chemin d'une vignette, facultatif. Un plat sans photo
+   s'affiche normalement. Les photos se déposent depuis la page /admin.
 
    "retrait" règle les heures proposées au client :
      preparation = minutes avant la première heure possible
@@ -86,7 +88,8 @@ window.BOSSA_MENU =
           "nom": "Brunch brésilien",
           "desc": "Cappuccino, café ou espresso + 1 dl de jus d’orange + une part de gâteau + 2 pães de queijo + un croissant salé (jambon ou salami, avec fromage)",
           "prix": 15.5,
-          "dispo": true
+          "dispo": true,
+          "photo": "assets/photos/brunch.jpg"
         },
         {
           "nom": "Pause gourmande",
@@ -206,19 +209,22 @@ window.BOSSA_MENU =
           "nom": "Feijoada",
           "desc": "Le plat national. Haricots noirs mijotés avec de la viande de porc, riz blanc, farofa (farine de manioc grillée), feuilles de chou sautées et tranches d’orange",
           "prix": 25.0,
-          "dispo": true
+          "dispo": true,
+          "photo": "assets/photos/feijoada.jpg"
         },
         {
           "nom": "Carne Maluca — Bœuf effiloché",
           "desc": "Une spécialité du Minas Gerais. Bœuf mijoté lentement, effiloché et cuisiné maison avec oignons, poivrons et épices. Servi au choix avec du riz blanc ou dans une focaccia",
           "prix": 22.0,
-          "dispo": true
+          "dispo": true,
+          "photo": "assets/photos/carne-maluca.jpg"
         },
         {
           "nom": "Stroganoff de poulet à la brésilienne",
           "desc": "Le grand classique familial. Émincé de poulet en sauce crème & tomate, riz blanc et fines pommes de terre croustillantes",
           "prix": 20.5,
-          "dispo": true
+          "dispo": true,
+          "photo": "assets/photos/stroganoff.jpg"
         }
       ]
     },
@@ -332,7 +338,8 @@ window.BOSSA_MENU =
           "nom": "Chocolat chaud Madagascar",
           "desc": "Chocolat noir 64 % d’origine de Madagascar, intense et onctueux. Supplément crème chantilly ou lait végétal + 0,50",
           "prix": 6.0,
-          "dispo": true
+          "dispo": true,
+          "photo": "assets/photos/chocolat-chaud.jpg"
         },
         {
           "nom": "Espresso",

@@ -46,6 +46,15 @@ button{font-family:inherit;cursor:pointer}
 .plat:last-of-type{border-bottom:none}
 .plat .texte{flex:1 1 320px;min-width:0}
 .plat .cote{flex:0 0 auto;display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+.photo-zone{flex:0 0 auto;display:flex;flex-direction:column;gap:7px;align-items:center;width:86px}
+.photo-apercu{width:72px;height:72px;border-radius:50%;object-fit:cover;background:#EFEAE0;
+  border:1px solid var(--trait);display:block}
+.photo-vide{width:72px;height:72px;border-radius:50%;background:#F3EFE6;
+  border:1px dashed #CFC6B4;display:flex;align-items:center;justify-content:center;
+  font-size:11px;color:var(--gris);text-align:center;line-height:1.25;padding:6px}
+.photo-zone .ptt{min-height:30px;padding:0 11px;font:500 12px Poppins,sans-serif}
+.photo-etat{font-size:11px;color:var(--gris);text-align:center;line-height:1.3}
+.photo-etat.err{color:var(--rouge);font-weight:600}
 .plat .prix{width:130px}
 .ligne-desc{margin-top:10px}
 .bascule{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;white-space:nowrap}
@@ -269,8 +278,8 @@ code{background:#EFEAE0;padding:1px 5px;border-radius:5px;font-size:13px}
     return btoa(s);
   }
 
-  function api(methode, corps) {
-    var url = "https://api.github.com/repos/" + DEPOT + "/contents/" + CHEMIN;
+  function api(methode, corps, chemin) {
+    var url = "https://api.github.com/repos/" + DEPOT + "/contents/" + (chemin || CHEMIN);
     if (methode === "GET") url += "?ref=" + BRANCHE + "&t=" + Date.now();
     return fetch(url, {
       method: methode,
@@ -293,6 +302,61 @@ code{background:#EFEAE0;padding:1px 5px;border-radius:5px;font-size:13px}
         return j;
       });
     });
+  }
+
+  /* ---------- photos ---------- */
+
+  function ardoise(nom) {
+    return (nom || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")
+      .slice(0, 40) || "produit";
+  }
+
+  /* Recadre au carré, réduit à 320 px et compresse : une photo de téléphone
+     de 4 Mo repart à une trentaine de kilo-octets. */
+  function preparerPhoto(fichier) {
+    return new Promise(function (ok, rate) {
+      if (!/^image\//.test(fichier.type)) return rate(new Error("Ce fichier n'est pas une image."));
+      var lecteur = new FileReader();
+      lecteur.onerror = function () { rate(new Error("Fichier illisible.")); };
+      lecteur.onload = function () {
+        var img = new Image();
+        img.onerror = function () { rate(new Error("Image abîmée ou format non reconnu.")); };
+        img.onload = function () {
+          var cote = Math.min(img.width, img.height);
+          if (!cote) return rate(new Error("Image vide."));
+          var toile = document.createElement("canvas");
+          toile.width = 320; toile.height = 320;
+          toile.getContext("2d").drawImage(img,
+            (img.width - cote) / 2, (img.height - cote) / 2, cote, cote, 0, 0, 320, 320);
+          toile.toBlob(function (b) {
+            if (!b) return rate(new Error("Conversion impossible."));
+            var l2 = new FileReader();
+            l2.onload = function () { ok(String(l2.result).split(",")[1]); };
+            l2.onerror = function () { rate(new Error("Lecture impossible.")); };
+            l2.readAsDataURL(b);
+          }, "image/jpeg", 0.84);
+        };
+        img.src = lecteur.result;
+      };
+      lecteur.readAsDataURL(fichier);
+    });
+  }
+
+  function envoyerPhoto(plat, fichier) {
+    var chemin = "assets/photos/" + ardoise(plat.nom) + ".jpg";
+    return preparerPhoto(fichier).then(function (b64) {
+      return api("GET", null, chemin)
+        .then(function (j) { return j.sha; }, function () { return undefined; })
+        .then(function (shaPhoto) {
+          return api("PUT", {
+            message: "Photo : " + (plat.nom || chemin),
+            content: b64,
+            sha: shaPhoto,
+            branch: BRANCHE
+          }, chemin);
+        });
+    }).then(function () { plat.photo = chemin; return chemin; });
   }
 
   /* ---------- petites briques d'interface ---------- */
@@ -404,8 +468,70 @@ code{background:#EFEAE0;padding:1px 5px;border-radius:5px;font-size:13px}
     return bloc;
   }
 
+  function dessinerPhoto(plat) {
+    var zone = el("div", "photo-zone");
+    var etat = el("div", "photo-etat");
+
+    var choix = document.createElement("input");
+    choix.type = "file";
+    choix.accept = "image/*";
+    choix.style.display = "none";
+    choix.addEventListener("change", function () {
+      var f = choix.files && choix.files[0];
+      choix.value = "";
+      if (!f) return;
+      etat.textContent = "Envoi…"; etat.className = "photo-etat";
+      [].forEach.call(zone.querySelectorAll("button"), function (b) { b.disabled = true; });
+      envoyerPhoto(plat, f).then(function () {
+        marquer();
+        remplir();
+        etat.textContent = "Envoyée — pense à Enregistrer";
+        etat.className = "photo-etat";
+      }).catch(function (e) {
+        [].forEach.call(zone.querySelectorAll("button"), function (b) { b.disabled = false; });
+        etat.textContent = e && e.message ? e.message : "Échec de l'envoi.";
+        etat.className = "photo-etat err";
+      });
+    });
+
+    function remplir() {
+      zone.textContent = "";
+      if (plat.photo) {
+        var vue = document.createElement("img");
+        vue.className = "photo-apercu";
+        vue.src = "../" + plat.photo + "?t=" + Date.now();
+        vue.alt = "";
+        zone.appendChild(vue);
+      } else {
+        zone.appendChild(el("div", "photo-vide", "pas de photo"));
+      }
+
+      var bouton = el("button", "ptt", plat.photo ? "Changer" : "Photo");
+      bouton.onclick = function () { choix.click(); };
+      zone.appendChild(bouton);
+
+      if (plat.photo) {
+        var oter = el("button", "ptt sup", "Retirer");
+        oter.onclick = function () {
+          delete plat.photo;
+          marquer();
+          remplir();
+          etat.textContent = "";
+          etat.className = "photo-etat";
+        };
+        zone.appendChild(oter);
+      }
+      zone.appendChild(choix);
+      zone.appendChild(etat);
+    }
+
+    remplir();
+    return zone;
+  }
+
   function dessinerPlat(sec, plat, iPlat) {
     var ligne = el("div", "plat");
+    ligne.appendChild(dessinerPhoto(plat));
 
     var texte = el("div", "texte");
     var cNom = champ("Produit", plat.nom, function (v) { plat.nom = v; });

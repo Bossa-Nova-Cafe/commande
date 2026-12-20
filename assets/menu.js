@@ -7,6 +7,8 @@
    sur un produit, facultatif. Celle du produit l'emporte sur celle de sa
    catégorie. Sans "du" ni "au", elle court jusqu'à ce qu'on la retire.
    "des" et "jusqua" ("19:00") la limitent à une tranche horaire, chaque jour.
+   "jours" ([1,2,3,4,5,6], 0 = dimanche) la limite à certains jours.
+   "promos" = plusieurs règles au lieu d'une : la première active l'emporte.
    "sansPromo": true sur un produit l'exclut des promotions de sa catégorie.
    "photo" = chemin d'une vignette, facultatif. Un plat sans photo
    s'affiche normalement. Les photos se déposent depuis la page /admin.
@@ -167,10 +169,10 @@ window.BOSSA_MENU =
           "prix": 2.2,
           "dispo": true,
           "trad": {
-            "de": "Knusprig, gefüllt mit zerzupftem Hähnchen und Catupiry (Frischkäse)",
-            "it": "Croccante, farcita con pollo sfilacciato e catupiry (formaggio fresco)",
-            "en": "Crisp, filled with shredded chicken and catupiry (cream cheese)",
-            "pt": "Crocante, recheada com frango desfiado e catupiry"
+            "de": "Knusprig, gefüllt mit zerzupftem Hähnchen",
+            "it": "Croccante, farcita con pollo sfilacciato",
+            "en": "Crisp, filled with shredded chicken",
+            "pt": "Crocante, recheada com frango desfiado"
           },
           "photo": "assets/photos/mini-coxinha.jpg"
         },
@@ -180,10 +182,10 @@ window.BOSSA_MENU =
           "prix": 5.9,
           "dispo": true,
           "trad": {
-            "de": "Brasilianische Pastete mit zerzupftem Hähnchen und Käse",
-            "it": "Tortino brasiliano con pollo sfilacciato e formaggio",
-            "en": "Brazilian pie with shredded chicken and cheese",
-            "pt": "Empada brasileira de frango desfiado com queijo"
+            "de": "Brasilianische Pastete mit zerzupftem Hähnchen",
+            "it": "Tortino brasiliano con pollo sfilacciato",
+            "en": "Brazilian pie with shredded chicken",
+            "pt": "Empada brasileira de frango desfiado"
           },
           "photo": "assets/photos/empada.jpg"
         },
@@ -229,11 +231,29 @@ window.BOSSA_MENU =
           "sansPromo": true
         }
       ],
-      "promo": {
-        "type": "pct",
-        "valeur": 40,
-        "des": "19:00"
-      }
+      "promos": [
+        {
+          "type": "pct",
+          "valeur": 40,
+          "des": "19:00",
+          "jours": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "type": "pct",
+          "valeur": 40,
+          "des": "13:30",
+          "jours": [
+            0
+          ]
+        }
+      ]
     },
     {
       "titre": "Focaccias",
@@ -517,11 +537,29 @@ window.BOSSA_MENU =
           }
         }
       ],
-      "promo": {
-        "type": "pct",
-        "valeur": 40,
-        "des": "19:00"
-      }
+      "promos": [
+        {
+          "type": "pct",
+          "valeur": 40,
+          "des": "19:00",
+          "jours": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "type": "pct",
+          "valeur": 40,
+          "des": "13:30",
+          "jours": [
+            0
+          ]
+        }
+      ]
     },
     {
       "titre": "Gâteaux maison",

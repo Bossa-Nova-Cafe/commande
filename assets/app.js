@@ -75,9 +75,45 @@
     return d.getFullYear() + "-" + deuxChiffres(d.getMonth() + 1) + "-" + deuxChiffres(d.getDate());
   }
 
-  function heureDuJour() {
-    var d = new Date();
-    return deuxChiffres(d.getHours()) + ":" + deuxChiffres(d.getMinutes());
+  /* Le rabais des invendus se juge au moment du RETRAIT, pas à celui de la
+     commande : sans cela, on commanderait à 20h45 pour le lendemain matin et
+     on emporterait la remise du soir sur des croissants frais. Tant que le
+     client n'a rien choisi, on se place à l'instant présent. */
+  function momentRetrait() {
+    var maintenant = new Date();
+    var jour = etat.jourRetrait ? new Date(etat.jourRetrait.getTime()) : maintenant;
+    var min = null;
+
+    if (etat.mode === "livraison" && etat.creneau) {
+      var m = /^(\d{1,2})[:h.](\d{2})/.exec(etat.creneau);
+      if (m) min = Number(m[1]) * 60 + Number(m[2]);
+    } else if (typeof etat.heure === "number") {
+      min = etat.heure;
+    } else if (etat.heure === "asap") {
+      min = maintenant.getHours() * 60 + maintenant.getMinutes() + PREP;
+      jour = maintenant;
+    }
+
+    if (min === null) {
+      /* Aucune heure choisie : si le retrait vise aujourd'hui, on se place à
+         l'instant présent ; s'il vise un autre jour, à l'ouverture de ce
+         jour-là — c'est le créneau le plus tôt que le client pourra prendre. */
+      if (enISO(jour) === enISO(maintenant)) {
+        min = maintenant.getHours() * 60 + maintenant.getMinutes();
+      } else {
+        var H = (M.retrait && M.retrait.horaires) || {};
+        var h = H[String(jour.getDay())];
+        var m2 = h && /^(\d{1,2}):(\d{2})$/.exec(h[0]);
+        min = m2 ? Number(m2[1]) * 60 + Number(m2[2]) : 0;
+      }
+    }
+    if (min >= 1440) min = 1439;
+
+    return {
+      date: enISO(jour),
+      jourSemaine: jour.getDay(),
+      heure: deuxChiffres(Math.floor(min / 60)) + ":" + deuxChiffres(min % 60)
+    };
   }
 
   /* Fenêtre horaire quotidienne. « des » seul court jusqu'à minuit ; si l'heure
@@ -91,21 +127,40 @@
 
   function promoActive(pr) {
     if (!pr || typeof pr.valeur !== "number" || !(pr.valeur > 0)) return null;
-    var j = dateDuJour();
-    if (pr.du && j < pr.du) return null;
-    if (pr.au && j > pr.au) return null;
-    if (!dansLaFenetre(pr, heureDuJour())) return null;
+    var m = momentRetrait();
+    if (pr.du && m.date < pr.du) return null;
+    if (pr.au && m.date > pr.au) return null;
+    if (pr.jours && pr.jours.length && pr.jours.indexOf(m.jourSemaine) < 0) return null;
+    if (!dansLaFenetre(pr, m.heure)) return null;
     return pr;
+  }
+
+  /* Une catégorie ou un produit peut porter plusieurs règles — le rabais du
+     soir n'a pas la même heure le dimanche, qui ferme plus tôt. La première
+     règle active l'emporte, dans l'ordre où elles sont écrites. */
+  function reglesDe(x) {
+    var r = [];
+    if (x && x.promos && x.promos.length) r = r.concat(x.promos);
+    if (x && x.promo) r.push(x.promo);
+    return r;
+  }
+
+  function premiereActive(regles) {
+    for (var i = 0; i < regles.length; i++) {
+      var a = promoActive(regles[i]);
+      if (a) return a;
+    }
+    return null;
   }
 
   /* « sansPromo » met un produit à l'abri des promotions de sa catégorie —
      les combos ne suivent pas le rabais du soir. Une promotion posée sur le
      produit lui-même reste possible et l'emporte toujours. */
   function promoDe(p, sec) {
-    var sienne = promoActive(p && p.promo);
+    var sienne = premiereActive(reglesDe(p));
     if (sienne) return sienne;
     if (p && p.sansPromo) return null;
-    return promoActive(sec && sec.promo);
+    return premiereActive(reglesDe(sec));
   }
 
   /* Rend le prix remisé, ou null si la promotion ne s'applique pas.
@@ -135,9 +190,9 @@
   function prochainsBasculements() {
     var heures = [];
     M.sections.forEach(function (sec) {
-      var sources = [sec.promo].concat((sec.plats || []).map(function (p) { return p.promo; }));
+      var sources = reglesDe(sec);
+      (sec.plats || []).forEach(function (p) { sources = sources.concat(reglesDe(p)); });
       sources.forEach(function (pr) {
-        if (!pr) return;
         if (pr.des) heures.push(pr.des);
         if (pr.jusqua) heures.push(pr.jusqua);
       });
@@ -206,6 +261,15 @@
       if (i) hote.appendChild(document.createElement("br"));
       hote.appendChild(document.createTextNode(ligne));
     });
+  }
+
+  /* Toute modification du créneau passe par dessinerEncadre : on y réévalue
+     les prix, pour que la carte affiche ceux de l'heure de retrait choisie. */
+  var dansEncadre = false;
+  function repercuterCreneau() {
+    if (dansEncadre) return;
+    dansEncadre = true;
+    try { rafraichirPanier(); dessinerCarte(); } finally { dansEncadre = false; }
   }
 
   function note(fr) {
@@ -756,6 +820,7 @@
     }
     hote.appendChild(box);
     basculerChamps();
+    repercuterCreneau();
   }
 
   /* --- langues --- */

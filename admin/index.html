@@ -71,6 +71,22 @@ button{font-family:inherit;cursor:pointer}
   border-radius:10px;font:400 15px Poppins,sans-serif;background:#fff;color:var(--encre)}
 .promo-apercu{font-size:13.5px;font-weight:600;margin:10px 0 0}
 .promo-apercu.err{color:var(--rouge)}
+.regle{border:1px solid var(--trait);border-radius:12px;padding:14px;margin-top:10px;background:#FCFAF5}
+.jours{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:12px}
+.jours-titre{font-size:13px;font-weight:600;margin-right:4px}
+.jour{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;
+  border:1px solid var(--trait);border-radius:999px;padding:5px 11px;background:#fff;cursor:pointer}
+.jour input{width:15px;height:15px;accent-color:var(--vert-clair);margin:0}
+.horaire{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 0;
+  border-bottom:1px solid var(--trait)}
+.horaire:last-child{border-bottom:none}
+.horaire .nom{flex:0 0 108px;font-weight:600;font-size:14px}
+.horaire input[type=time]{width:120px;min-height:40px;padding:6px 10px;border:1px solid var(--trait);
+  border-radius:9px;font:400 15px Poppins,sans-serif;background:#fff}
+.horaire .tiret{color:var(--gris)}
+.horaire.ferme input[type=time]{opacity:.35;pointer-events:none}
+.horaire .bascule{font-weight:500;font-size:13.5px;margin-left:auto}
+.horaire-err{color:var(--rouge);font-size:13px;font-weight:600;flex:1 0 100%;margin:0}
 .plat .prix{width:130px}
 .ligne-desc{margin-top:10px}
 .bascule{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;white-space:nowrap}
@@ -185,6 +201,17 @@ code{background:#EFEAE0;padding:1px 5px;border-radius:5px;font-size:13px}
         </div>
       </div>
     </div>
+
+    <details class="carte-bloc" id="bloc-horaires">
+      <summary style="font:600 15px Poppins,sans-serif;color:var(--vert-clair);cursor:pointer">
+        Horaires d’ouverture
+      </summary>
+      <p class="aide" style="margin-top:10px">
+        Ils commandent les créneaux de retrait et le bas de page du site.
+        Décoche un jour pour le fermer.
+      </p>
+      <div id="horaires"></div>
+    </details>
 
     <div id="sections"></div>
 
@@ -409,6 +436,74 @@ code{background:#EFEAE0;padding:1px 5px;border-radius:5px;font-size:13px}
     n.className = "etat " + (genre || "");
   }
 
+  /* ---------- horaires d'ouverture ---------- */
+
+  var JOURS_SEMAINE = [["1","Lundi"],["2","Mardi"],["3","Mercredi"],["4","Jeudi"],
+                       ["5","Vendredi"],["6","Samedi"],["0","Dimanche"]];
+
+  function dessinerHoraires() {
+    var hote = document.getElementById("horaires");
+    if (!hote) return;
+    hote.textContent = "";
+    if (!donnees.retrait) donnees.retrait = {};
+    if (!donnees.retrait.horaires) donnees.retrait.horaires = {};
+    var H = donnees.retrait.horaires;
+
+    JOURS_SEMAINE.forEach(function (paire) {
+      var cle = paire[0];
+      var ligne = el("div", "horaire");
+      var erreur = el("p", "horaire-err");
+
+      function majEtat() {
+        var h = H[cle];
+        ligne.className = "horaire" + (h ? "" : " ferme");
+        erreur.textContent = (h && h[0] >= h[1])
+          ? "L’heure de fermeture doit suivre l’heure d’ouverture."
+          : "";
+      }
+
+      ligne.appendChild(el("span", "nom", paire[1]));
+
+      var champs = [];
+      [0, 1].forEach(function (i) {
+        var inp = document.createElement("input");
+        inp.type = "time"; inp.step = "300";
+        inp.value = (H[cle] && H[cle][i]) || "";
+        inp.setAttribute("aria-label", paire[1] + (i ? " : fermeture" : " : ouverture"));
+        inp.addEventListener("change", function () {
+          if (!H[cle]) H[cle] = ["", ""];
+          H[cle][i] = inp.value;
+          if (!H[cle][0] || !H[cle][1]) { /* incomplet : on garde la saisie en cours */ }
+          majEtat(); marquer();
+        });
+        champs.push(inp);
+        ligne.appendChild(inp);
+        if (!i) ligne.appendChild(el("span", "tiret", "–"));
+      });
+
+      var bascule = el("label", "bascule");
+      var cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = !!H[cle];
+      cb.addEventListener("change", function () {
+        if (cb.checked) {
+          H[cle] = [champs[0].value || "08:00", champs[1].value || "20:00"];
+          champs[0].value = H[cle][0]; champs[1].value = H[cle][1];
+        } else {
+          delete H[cle];
+        }
+        majEtat(); marquer();
+      });
+      bascule.appendChild(cb);
+      bascule.appendChild(document.createTextNode("Ouvert"));
+      ligne.appendChild(bascule);
+      ligne.appendChild(erreur);
+
+      majEtat();
+      hote.appendChild(ligne);
+    });
+  }
+
   /* ---------- rendu de la carte ---------- */
 
   function dessiner() {
@@ -502,6 +597,7 @@ code{background:#EFEAE0;padding:1px 5px;border-radius:5px;font-size:13px}
     var j = d.getFullYear() + "-" + dd(d.getMonth() + 1) + "-" + dd(d.getDate());
     if (pr.du && j < pr.du) return null;
     if (pr.au && j > pr.au) return null;
+    if (pr.jours && pr.jours.length && pr.jours.indexOf(d.getDay()) < 0) return null;
     if (!dansLaFenetre(pr, dd(d.getHours()) + ":" + dd(d.getMinutes()))) return null;
     return pr;
   }
@@ -514,154 +610,192 @@ code{background:#EFEAE0;padding:1px 5px;border-radius:5px;font-size:13px}
     return n;
   }
 
-  function dessinerPromo(cible, surQuoi, auChangement) {
+  var JOURS_COURTS = [["1","L"],["2","M"],["3","M"],["4","J"],["5","V"],["6","S"],["0","D"]];
+  var JOURS_LONGS = { "0":"dimanche","1":"lundi","2":"mardi","3":"mercredi",
+                      "4":"jeudi","5":"vendredi","6":"samedi" };
+
+  function libelleJours(j) {
+    if (!j || !j.length) return "tous les jours";
+    var ordre = ["1","2","3","4","5","6","0"];
+    var pris = ordre.filter(function (x) { return j.indexOf(Number(x)) >= 0; });
+    if (pris.length === 7) return "tous les jours";
+    if (pris.length === 1) return "le " + JOURS_LONGS[pris[0]];
+    return "les " + pris.map(function (x) { return JOURS_LONGS[x]; }).join(", ");
+  }
+
+  function dessinerPromo(cible, surQuoi) {
     var bloc = document.createElement("details");
     var titre = document.createElement("summary");
-    var apercu = el("p", "promo-apercu");
+    var liste = el("div");
+
+    /* On ne réécrit la carte que si l'utilisateur modifie quelque chose :
+       la forme ancienne (une seule « promo ») est lue mais pas migrée d'office. */
+    var regles = (cible.promos || []).slice();
+    if (cible.promo) regles.push(cible.promo);
+
+    function enregistrer() {
+      var gardees = regles.filter(function (r) { return r && r.valeur > 0; });
+      delete cible.promo;
+      if (gardees.length) cible.promos = gardees; else delete cible.promos;
+      etat(); marquer();
+    }
 
     function etat() {
-      var pr = cible.promo;
-      bloc.className = "trads promo" + (promoActive(pr) ? " active" : "");
-      if (!pr || !(pr.valeur > 0)) {
+      var vives = regles.filter(function (r) { return promoActive(r); });
+      bloc.className = "trads promo" + (vives.length ? " active" : "");
+      var vraies = regles.filter(function (r) { return r && r.valeur > 0; });
+      if (!vraies.length) {
         titre.textContent = cible.sansPromo
-          ? "Promotion — aucune, et à l’écart de celles de la catégorie"
-          : "Promotion — aucune";
+          ? "Promotions — aucune, et à l’écart de celles de la catégorie"
+          : "Promotions — aucune";
       } else {
-        var t = "Promotion — −" + nombreCourt(pr.valeur) + (pr.type === "pct" ? " %" : " CHF");
-        if (pr.des || pr.jusqua) {
-          t += " · chaque jour de " + (pr.des || "00:00") + " à " + (pr.jusqua || "minuit");
+        titre.textContent = "Promotions — " + vraies.length
+          + (vraies.length > 1 ? " règles" : " règle")
+          + (vives.length ? " · en cours" : " · pas en ce moment");
+      }
+    }
+
+    function champ(etiquette, type, valeur, surSaisie) {
+      var c = el("div", "champ");
+      var id = "p" + Math.random().toString(36).slice(2, 9);
+      var l = el("label", null, etiquette); l.htmlFor = id;
+      var i = document.createElement("input");
+      i.id = id; i.type = type; i.value = valeur || "";
+      if (type === "time") i.step = "300";
+      if (type === "text") { i.inputMode = "decimal"; i.autocomplete = "off"; }
+      i.addEventListener(type === "text" ? "input" : "change", function () { surSaisie(i.value); });
+      c.appendChild(l); c.appendChild(i);
+      return c;
+    }
+
+    function dessinerRegle(r, index) {
+      var cadre = el("div", "regle");
+
+      var l1 = el("div", "promo-ligne");
+      var cType = el("div", "champ");
+      var idT = "pt" + Math.random().toString(36).slice(2, 8);
+      var lT = el("label", null, "Type"); lT.htmlFor = idT;
+      var sel = document.createElement("select"); sel.id = idT;
+      [["chf", "Montant en francs"], ["pct", "Pourcentage"]].forEach(function (o) {
+        var op = document.createElement("option");
+        op.value = o[0]; op.textContent = o[1];
+        if ((r.type || "chf") === o[0]) op.selected = true;
+        sel.appendChild(op);
+      });
+      sel.addEventListener("change", function () { r.type = sel.value; enregistrer(); majApercu(); });
+      cType.appendChild(lT); cType.appendChild(sel);
+      l1.appendChild(cType);
+      l1.appendChild(champ("Remise", "text", r.valeur ? nombreCourt(r.valeur) : "", function (v) {
+        var t = String(v).replace(",", ".").trim();
+        r.valeur = t === "" ? 0 : (isNaN(parseFloat(t)) ? 0 : parseFloat(t));
+        enregistrer(); majApercu();
+      }));
+      cadre.appendChild(l1);
+
+      var l2 = el("div", "promo-ligne");
+      l2.appendChild(champ("Chaque jour dès (facultatif)", "time", r.des, function (v) {
+        if (v) r.des = v; else delete r.des; enregistrer(); majApercu();
+      }));
+      l2.appendChild(champ("Jusqu’à (facultatif)", "time", r.jusqua, function (v) {
+        if (v) r.jusqua = v; else delete r.jusqua; enregistrer(); majApercu();
+      }));
+      cadre.appendChild(l2);
+
+      var zoneJours = el("div", "jours");
+      zoneJours.appendChild(el("span", "jours-titre", "Jours"));
+      JOURS_COURTS.forEach(function (paire) {
+        var n = Number(paire[0]);
+        var lab = el("label", "jour");
+        var cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = !r.jours || !r.jours.length || r.jours.indexOf(n) >= 0;
+        cb.addEventListener("change", function () {
+          var pris = [].slice.call(zoneJours.querySelectorAll("input"))
+            .map(function (x, i) { return x.checked ? Number(JOURS_COURTS[i][0]) : null; })
+            .filter(function (x) { return x !== null; });
+          if (pris.length === 7 || pris.length === 0) delete r.jours; else r.jours = pris;
+          enregistrer(); majApercu();
+        });
+        lab.appendChild(cb);
+        lab.appendChild(document.createTextNode(paire[1]));
+        zoneJours.appendChild(lab);
+      });
+      cadre.appendChild(zoneJours);
+
+      var l3 = el("div", "promo-ligne");
+      l3.appendChild(champ("Commence le (facultatif)", "date", r.du, function (v) {
+        if (v) r.du = v; else delete r.du; enregistrer(); majApercu();
+      }));
+      l3.appendChild(champ("Finit le (facultatif)", "date", r.au, function (v) {
+        if (v) r.au = v; else delete r.au; enregistrer(); majApercu();
+      }));
+      cadre.appendChild(l3);
+
+      var apercu = el("p", "promo-apercu");
+      function majApercu() {
+        apercu.className = "promo-apercu";
+        if (!(r.valeur > 0)) { apercu.textContent = "Remise à renseigner."; return; }
+        var quand = libelleJours(r.jours)
+          + (r.des || r.jusqua ? ", de " + (r.des || "00:00") + " à " + (r.jusqua || "minuit") : "");
+        if (surQuoi === "produit") {
+          if (typeof cible.prix !== "number") { apercu.textContent = "Ce produit n’a pas de prix."; return; }
+          var n = prixRemise(cible.prix, r);
+          if (n == null) {
+            apercu.textContent = "Remise impossible sur " + nombreCourt(cible.prix) + " CHF.";
+            apercu.className = "promo-apercu err";
+          } else {
+            apercu.textContent = nombreCourt(cible.prix) + " CHF  →  " + n.toFixed(2) + " CHF · " + quand;
+          }
+        } else {
+          var eligibles = (cible.plats || []).filter(function (x) {
+            return x.dispo !== false && typeof x.prix === "number" && !x.sansPromo;
+          });
+          var dessus = eligibles.filter(function (x) { return prixRemise(x.prix, r) != null; }).length;
+          var exclus = (cible.plats || []).filter(function (x) {
+            return x.dispo !== false && typeof x.prix === "number" && x.sansPromo;
+          }).length;
+          var t = dessus + " produit(s) sur " + eligibles.length + " · " + quand + ".";
+          if (exclus) t += " " + exclus + " mis à l’écart.";
+          apercu.textContent = t;
+          if (dessus < eligibles.length) apercu.className = "promo-apercu err";
         }
-        if (pr.du || pr.au) {
-          t += " · du " + (pr.du || "maintenant") + " au " + (pr.au || "retrait manuel");
-        } else if (!pr.des && !pr.jusqua) {
-          t += " · sans date de fin";
-        }
-        t += promoActive(pr) ? " · en cours" : " · pas en ce moment";
-        titre.textContent = t;
       }
       majApercu();
+      cadre.appendChild(apercu);
+
+      var oter = el("button", "ptt sup", "Retirer cette règle");
+      oter.onclick = function () {
+        regles.splice(index, 1);
+        enregistrer(); redessiner();
+      };
+      cadre.appendChild(oter);
+      return cadre;
     }
 
-    function majApercu() {
-      var pr = cible.promo;
-      apercu.className = "promo-apercu";
-      if (!pr || !(pr.valeur > 0)) { apercu.textContent = ""; return; }
-      if (surQuoi === "produit") {
-        if (typeof cible.prix !== "number") { apercu.textContent = "Ce produit n’a pas de prix."; return; }
-        var n = prixRemise(cible.prix, pr);
-        if (n == null) {
-          apercu.textContent = "Remise impossible sur " + nombreCourt(cible.prix) + " CHF.";
-          apercu.className = "promo-apercu err";
-        } else {
-          apercu.textContent = nombreCourt(cible.prix) + " CHF  →  " + n.toFixed(2) + " CHF";
-        }
-      } else {
-        var eligibles = (cible.plats || []).filter(function (x) {
-          return x.dispo !== false && typeof x.prix === "number" && !x.sansPromo;
-        });
-        var dessus = eligibles.filter(function (x) { return prixRemise(x.prix, pr) != null; }).length;
-        var exclus = (cible.plats || []).filter(function (x) {
-          return x.dispo !== false && typeof x.prix === "number" && x.sansPromo;
-        }).length;
-        var t = dessus + " produit(s) sur " + eligibles.length + " en promotion dans cette catégorie.";
-        if (exclus) t += " " + exclus + " produit(s) mis à l’écart.";
-        t += " Une promotion posée sur un produit l’emporte sur celle-ci.";
-        apercu.textContent = t;
-        if (dessus < eligibles.length) apercu.className = "promo-apercu err";
-      }
-    }
-
-    /* Le brouillon garde les choix tant que la remise vaut zéro : on peut
-       cocher « pourcentage » puis saisir le nombre, dans n'importe quel ordre,
-       sans que le type choisi se perde en route. */
-    var brouillon = {
-      type: (cible.promo && cible.promo.type) || "chf",
-      valeur: (cible.promo && cible.promo.valeur) || 0,
-      du: (cible.promo && cible.promo.du) || "",
-      au: (cible.promo && cible.promo.au) || "",
-      des: (cible.promo && cible.promo.des) || "",
-      jusqua: (cible.promo && cible.promo.jusqua) || ""
-    };
-
-    function modifier(champ, valeur) {
-      brouillon[champ] = valeur;
-      if (brouillon.valeur > 0) {
-        var pr = { type: brouillon.type, valeur: brouillon.valeur };
-        if (brouillon.du) pr.du = brouillon.du;
-        if (brouillon.au) pr.au = brouillon.au;
-        if (brouillon.des) pr.des = brouillon.des;
-        if (brouillon.jusqua) pr.jusqua = brouillon.jusqua;
-        cible.promo = pr;
-      } else {
-        delete cible.promo;
-      }
-      etat(); marquer();
-      if (auChangement) auChangement();
+    function redessiner() {
+      liste.textContent = "";
+      regles.forEach(function (r, i) { liste.appendChild(dessinerRegle(r, i)); });
+      etat();
     }
 
     etat();
     bloc.appendChild(titre);
+    bloc.appendChild(liste);
+    redessiner();
 
-    var l1 = el("div", "promo-ligne");
-
-    var cType = el("div", "champ");
-    var idT = "pt" + Math.random().toString(36).slice(2, 8);
-    var lT = el("label", null, "Type"); lT.htmlFor = idT;
-    var sel = document.createElement("select"); sel.id = idT;
-    [["chf", "Montant en francs"], ["pct", "Pourcentage"]].forEach(function (o) {
-      var op = document.createElement("option");
-      op.value = o[0]; op.textContent = o[1];
-      if ((cible.promo && cible.promo.type) === o[0]) op.selected = true;
-      sel.appendChild(op);
-    });
-    sel.addEventListener("change", function () { modifier("type", sel.value); });
-    cType.appendChild(lT); cType.appendChild(sel);
-    l1.appendChild(cType);
-
-    var cVal = el("div", "champ");
-    var idV = "pv" + Math.random().toString(36).slice(2, 8);
-    var lV = el("label", null, "Remise"); lV.htmlFor = idV;
-    var iv = document.createElement("input");
-    iv.id = idV; iv.type = "text"; iv.inputMode = "decimal"; iv.autocomplete = "off";
-    iv.placeholder = "par exemple 5";
-    iv.value = (cible.promo && cible.promo.valeur) ? nombreCourt(cible.promo.valeur) : "";
-    iv.addEventListener("input", function () {
-      var t = iv.value.replace(",", ".").trim();
-      modifier("valeur", t === "" ? 0 : (isNaN(parseFloat(t)) ? 0 : parseFloat(t)));
-    });
-    cVal.appendChild(lV); cVal.appendChild(iv);
-    l1.appendChild(cVal);
-    bloc.appendChild(l1);
-
-    var l2 = el("div", "promo-ligne");
-    [["du", "Commence le (facultatif)"], ["au", "Finit le (facultatif)"]].forEach(function (paire) {
-      var c = el("div", "champ");
-      var id = "pd" + Math.random().toString(36).slice(2, 8);
-      var l = el("label", null, paire[1]); l.htmlFor = id;
-      var i = document.createElement("input");
-      i.id = id; i.type = "date";
-      i.value = (cible.promo && cible.promo[paire[0]]) || "";
-      i.addEventListener("change", function () { modifier(paire[0], i.value); });
-      c.appendChild(l); c.appendChild(i);
-      l2.appendChild(c);
-    });
-    bloc.appendChild(l2);
-
-    var l3 = el("div", "promo-ligne");
-    [["des", "Chaque jour dès (facultatif)"], ["jusqua", "Jusqu’à (facultatif)"]].forEach(function (paire) {
-      var c = el("div", "champ");
-      var id = "ph" + Math.random().toString(36).slice(2, 8);
-      var l = el("label", null, paire[1]); l.htmlFor = id;
-      var i = document.createElement("input");
-      i.id = id; i.type = "time"; i.step = "300";
-      i.value = (cible.promo && cible.promo[paire[0]]) || "";
-      i.addEventListener("change", function () { modifier(paire[0], i.value); });
-      c.appendChild(l); c.appendChild(i);
-      l3.appendChild(c);
-    });
-    bloc.appendChild(l3);
     bloc.appendChild(el("p", "vide-note",
-      "La remise s\u2019applique au moment de la commande, pas à l\u2019heure de retrait."));
+      "La remise se calcule sur l\u2019heure de RETRAIT choisie par le client, pas sur "
+      + "l\u2019heure de sa commande : on ne peut pas commander le soir pour le lendemain "
+      + "matin et emporter le rabais. Quand plusieurs règles se chevauchent, la première "
+      + "de la liste gagne."));
+
+    var ajout = el("button", "btn creux", "+ Ajouter une règle");
+    ajout.style.marginTop = "12px";
+    ajout.onclick = function () {
+      regles.push({ type: "chf", valeur: 0 });
+      redessiner();
+    };
+    bloc.appendChild(ajout);
 
     if (surQuoi === "produit") {
       var bascule = el("label", "bascule exclure");
@@ -678,20 +812,6 @@ code{background:#EFEAE0;padding:1px 5px;border-radius:5px;font-size:13px}
       bloc.appendChild(bascule);
     }
 
-    bloc.appendChild(apercu);
-
-    var oter = el("button", "ptt sup", "Retirer la promotion");
-    oter.style.marginTop = "12px";
-    oter.onclick = function () {
-      delete cible.promo;
-      brouillon = { type: "chf", valeur: 0, du: "", au: "", des: "", jusqua: "" };
-      iv.value = ""; sel.value = "chf";
-      [].forEach.call(l2.querySelectorAll("input"), function (x) { x.value = ""; });
-      [].forEach.call(l3.querySelectorAll("input"), function (x) { x.value = ""; });
-      etat(); marquer();
-      if (auChangement) auChangement();
-    };
-    bloc.appendChild(oter);
     return bloc;
   }
 
@@ -891,6 +1011,7 @@ code{background:#EFEAE0;padding:1px 5px;border-radius:5px;font-size:13px}
       document.getElementById("ecran-carte").classList.remove("cache");
       document.getElementById("barre").classList.remove("cache");
       modifie = false;
+      dessinerHoraires();
       dessiner();
       dire(silencieux ? "" : "Carte chargée.", "ok");
     });
@@ -904,6 +1025,16 @@ code{background:#EFEAE0;padding:1px 5px;border-radius:5px;font-size:13px}
     });
     if (vides.length) {
       dire(vides.length + " produit(s) sans nom. Nomme-les ou supprime-les avant d'enregistrer.", "err");
+      return;
+    }
+    var H = (donnees.retrait && donnees.retrait.horaires) || {};
+    var mauvais = Object.keys(H).filter(function (k) {
+      var h = H[k];
+      return !h || h.length !== 2 || !h[0] || !h[1] || h[0] >= h[1];
+    });
+    if (mauvais.length) {
+      dire("Horaires incomplets ou à l'envers sur " + mauvais.length
+           + " jour(s). Corrige-les avant d'enregistrer.", "err");
       return;
     }
     b.disabled = true;

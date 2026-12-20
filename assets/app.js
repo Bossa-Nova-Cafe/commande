@@ -55,6 +55,14 @@
 
   /* Les notes de la carte restent écrites en français dans menu.js :
      on cherche leur traduction, sinon on garde l'original. */
+  /* La composition s'affiche traduite si elle l'est, sinon en français :
+     un plat ajouté sans traduction reste lisible plutôt que vide. */
+  function composition(p) {
+    if (etat.langue === "fr") return p.desc || "";
+    var t = p.trad && p.trad[etat.langue];
+    return (t && String(t).trim()) ? t : (p.desc || "");
+  }
+
   function note(fr) {
     if (!fr) return "";
     var d = I[etat.langue];
@@ -115,7 +123,8 @@
         }
         var txt = el("div", "plat-texte");
         txt.appendChild(el("h3", null, p.nom));
-        if (p.desc) txt.appendChild(el("p", null, p.desc));
+        var comp = composition(p);
+        if (comp) txt.appendChild(el("p", null, comp));
         art.appendChild(txt);
 
         var droite = el("div", "plat-prix");

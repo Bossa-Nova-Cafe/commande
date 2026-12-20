@@ -1,6 +1,8 @@
 /* Carte du Bossa Nova. Mets le prix en francs dans "prix".
    null = le plat ne s'affiche pas encore sur le site.
    "dispo": false = masquer un plat sans le supprimer.
+   "trad" = compositions traduites (de, it, en, pt), facultatif :
+   sans traduction, la composition française s'affiche quand même.
    "photo" = chemin d'une vignette, facultatif. Un plat sans photo
    s'affiche normalement. Les photos se déposent depuis la page /admin.
 
@@ -70,13 +72,25 @@ window.BOSSA_MENU =
           "nom": "Bom dia (Bonjour)",
           "desc": "Café, espresso ou ristretto + 1 dl de jus d’orange + 1 croissant nature. Valable de 6h à 11h",
           "prix": 6.5,
-          "dispo": true
+          "dispo": true,
+          "trad": {
+            "de": "Kaffee, Espresso oder Ristretto + 1 dl Orangensaft + 1 Croissant. Gültig von 6 bis 11 Uhr",
+            "it": "Caffè, espresso o ristretto + 1 dl di succo d’arancia + 1 croissant semplice. Valido dalle 6 alle 11",
+            "en": "Coffee, espresso or ristretto + 1 dl orange juice + 1 plain croissant. Valid from 6 to 11 a.m.",
+            "pt": "Café, espresso ou ristretto + 1 dl de suco de laranja + 1 croissant simples. Válido das 6h às 11h"
+          }
         },
         {
           "nom": "Café + Croissant",
           "desc": "Café, espresso ou ristretto + 1 croissant nature. Valable de 6h à 8h",
           "prix": 4.5,
-          "dispo": true
+          "dispo": true,
+          "trad": {
+            "de": "Kaffee, Espresso oder Ristretto + 1 Croissant. Gültig von 6 bis 8 Uhr",
+            "it": "Caffè, espresso o ristretto + 1 croissant semplice. Valido dalle 6 alle 8",
+            "en": "Coffee, espresso or ristretto + 1 plain croissant. Valid from 6 to 8 a.m.",
+            "pt": "Café, espresso ou ristretto + 1 croissant simples. Válido das 6h às 8h"
+          }
         }
       ]
     },
@@ -89,13 +103,25 @@ window.BOSSA_MENU =
           "desc": "Cappuccino, café ou espresso + 1 dl de jus d’orange + une part de gâteau + 2 pães de queijo + un croissant salé (jambon ou salami, avec fromage)",
           "prix": 15.5,
           "dispo": true,
-          "photo": "assets/photos/brunch.jpg"
+          "photo": "assets/photos/brunch.jpg",
+          "trad": {
+            "de": "Cappuccino, Kaffee oder Espresso + 1 dl Orangensaft + ein Stück Kuchen + 2 Pães de queijo + ein herzhaftes Croissant (Schinken oder Salami, mit Käse)",
+            "it": "Cappuccino, caffè o espresso + 1 dl di succo d’arancia + una fetta di torta + 2 pães de queijo + un croissant salato (prosciutto o salame, con formaggio)",
+            "en": "Cappuccino, coffee or espresso + 1 dl orange juice + a slice of cake + 2 pães de queijo + a savoury croissant (ham or salami, with cheese)",
+            "pt": "Cappuccino, café ou espresso + 1 dl de suco de laranja + uma fatia de bolo + 2 pães de queijo + um croissant salgado (presunto ou salame, com queijo)"
+          }
         },
         {
           "nom": "Pause gourmande",
           "desc": "Un café ou un cappuccino + une part de gâteau ou 2 pães de queijo",
           "prix": 7.5,
-          "dispo": true
+          "dispo": true,
+          "trad": {
+            "de": "Ein Kaffee oder Cappuccino + ein Stück Kuchen oder 2 Pães de queijo",
+            "it": "Un caffè o un cappuccino + una fetta di torta o 2 pães de queijo",
+            "en": "A coffee or a cappuccino + a slice of cake or 2 pães de queijo",
+            "pt": "Um café ou um cappuccino + uma fatia de bolo ou 2 pães de queijo"
+          }
         }
       ]
     },
@@ -107,31 +133,61 @@ window.BOSSA_MENU =
           "nom": "Pão de queijo (maison)",
           "desc": "Le pain brésilien au fromage, à base de fécule de manioc",
           "prix": 2.0,
-          "dispo": true
+          "dispo": true,
+          "trad": {
+            "de": "Das brasilianische Käsebrötchen aus Maniokstärke",
+            "it": "Il panino brasiliano al formaggio, a base di amido di manioca",
+            "en": "The Brazilian cheese bread, made with cassava starch",
+            "pt": "O pãozinho de queijo brasileiro, feito com polvilho"
+          }
         },
         {
           "nom": "Coxinha au catupiry",
           "desc": "Croustillante, farcie au poulet effiloché et catupiry (fromage)",
           "prix": 5.9,
-          "dispo": true
+          "dispo": true,
+          "trad": {
+            "de": "Knusprig, gefüllt mit zerzupftem Hähnchen und Catupiry (Frischkäse)",
+            "it": "Croccante, farcita con pollo sfilacciato e catupiry (formaggio fresco)",
+            "en": "Crisp, filled with shredded chicken and catupiry (cream cheese)",
+            "pt": "Crocante, recheada com frango desfiado e catupiry"
+          }
         },
         {
           "nom": "Mini coxinha",
           "desc": "Croustillante, farcie au poulet effiloché et catupiry (fromage)",
           "prix": 2.2,
-          "dispo": true
+          "dispo": true,
+          "trad": {
+            "de": "Knusprig, gefüllt mit zerzupftem Hähnchen und Catupiry (Frischkäse)",
+            "it": "Croccante, farcita con pollo sfilacciato e catupiry (formaggio fresco)",
+            "en": "Crisp, filled with shredded chicken and catupiry (cream cheese)",
+            "pt": "Crocante, recheada com frango desfiado e catupiry"
+          }
         },
         {
           "nom": "Empada",
           "desc": "Tourte brésilienne au poulet effiloché et au fromage",
           "prix": 5.9,
-          "dispo": true
+          "dispo": true,
+          "trad": {
+            "de": "Brasilianische Pastete mit zerzupftem Hähnchen und Käse",
+            "it": "Tortino brasiliano con pollo sfilacciato e formaggio",
+            "en": "Brazilian pie with shredded chicken and cheese",
+            "pt": "Empada brasileira de frango desfiado com queijo"
+          }
         },
         {
           "nom": "Pastel jambon & fromage",
           "desc": "Chausson brésilien croustillant, garni de jambon et de fromage fondant",
           "prix": 5.9,
-          "dispo": true
+          "dispo": true,
+          "trad": {
+            "de": "Knusprige brasilianische Teigtasche mit Schinken und geschmolzenem Käse",
+            "it": "Fagottino brasiliano croccante, con prosciutto e formaggio fuso",
+            "en": "Crisp Brazilian turnover, filled with ham and melted cheese",
+            "pt": "Pastel crocante, recheado com presunto e queijo derretido"
+          }
         }
       ]
     },
@@ -143,25 +199,49 @@ window.BOSSA_MENU =
           "nom": "Focaccia jambon & fromage",
           "desc": "Jambon cuit, mozzarella, tomates",
           "prix": 8.9,
-          "dispo": true
+          "dispo": true,
+          "trad": {
+            "de": "Gekochter Schinken, Mozzarella, Tomaten",
+            "it": "Prosciutto cotto, mozzarella, pomodori",
+            "en": "Cooked ham, mozzarella, tomatoes",
+            "pt": "Presunto cozido, mussarela, tomate"
+          }
         },
         {
           "nom": "Focaccia végétarienne",
           "desc": "Mozzarella, tomates & pesto",
           "prix": 7.9,
-          "dispo": true
+          "dispo": true,
+          "trad": {
+            "de": "Mozzarella, Tomaten & Pesto",
+            "it": "Mozzarella, pomodori e pesto",
+            "en": "Mozzarella, tomatoes & pesto",
+            "pt": "Mussarela, tomate e pesto"
+          }
         },
         {
           "nom": "Focaccia piccante",
           "desc": "Salami piquant, mozzarella, tomates",
           "prix": 8.9,
-          "dispo": true
+          "dispo": true,
+          "trad": {
+            "de": "Scharfe Salami, Mozzarella, Tomaten",
+            "it": "Salame piccante, mozzarella, pomodori",
+            "en": "Spicy salami, mozzarella, tomatoes",
+            "pt": "Salame picante, mussarela, tomate"
+          }
         },
         {
           "nom": "Focaccia salami",
           "desc": "Salami italien, mozzarella, tomates",
           "prix": 8.9,
-          "dispo": true
+          "dispo": true,
+          "trad": {
+            "de": "Italienische Salami, Mozzarella, Tomaten",
+            "it": "Salame italiano, mozzarella, pomodori",
+            "en": "Italian salami, mozzarella, tomatoes",
+            "pt": "Salame italiano, mussarela, tomate"
+          }
         }
       ]
     },
@@ -173,31 +253,61 @@ window.BOSSA_MENU =
           "nom": "Margherita",
           "desc": "Tomates cerises, mozzarella",
           "prix": 14.9,
-          "dispo": true
+          "dispo": true,
+          "trad": {
+            "de": "Kirschtomaten, Mozzarella",
+            "it": "Pomodorini, mozzarella",
+            "en": "Cherry tomatoes, mozzarella",
+            "pt": "Tomate-cereja, mussarela"
+          }
         },
         {
           "nom": "Jambon",
           "desc": "Tomates cerises, mozzarella, jambon",
           "prix": 15.9,
-          "dispo": true
+          "dispo": true,
+          "trad": {
+            "de": "Kirschtomaten, Mozzarella, Schinken",
+            "it": "Pomodorini, mozzarella, prosciutto cotto",
+            "en": "Cherry tomatoes, mozzarella, ham",
+            "pt": "Tomate-cereja, mussarela, presunto"
+          }
         },
         {
           "nom": "Dolce Crudo",
           "desc": "Tomates cerises, mozzarella, jambon cru",
           "prix": 16.9,
-          "dispo": true
+          "dispo": true,
+          "trad": {
+            "de": "Kirschtomaten, Mozzarella, Rohschinken",
+            "it": "Pomodorini, mozzarella, prosciutto crudo",
+            "en": "Cherry tomatoes, mozzarella, cured ham",
+            "pt": "Tomate-cereja, mussarela, presunto cru"
+          }
         },
         {
           "nom": "Diavola",
           "desc": "Tomates cerises, mozzarella, salami piquant",
           "prix": 17.9,
-          "dispo": true
+          "dispo": true,
+          "trad": {
+            "de": "Kirschtomaten, Mozzarella, scharfe Salami",
+            "it": "Pomodorini, mozzarella, salame piccante",
+            "en": "Cherry tomatoes, mozzarella, spicy salami",
+            "pt": "Tomate-cereja, mussarela, salame picante"
+          }
         },
         {
           "nom": "Burrata Royale",
           "desc": "Mozzarella, burrata, confiture de figues, jambon cru",
           "prix": 18.9,
-          "dispo": true
+          "dispo": true,
+          "trad": {
+            "de": "Mozzarella, Burrata, Feigenkonfitüre, Rohschinken",
+            "it": "Mozzarella, burrata, confettura di fichi, prosciutto crudo",
+            "en": "Mozzarella, burrata, fig jam, cured ham",
+            "pt": "Mussarela, burrata, geleia de figo, presunto cru"
+          }
         }
       ]
     },
@@ -210,21 +320,39 @@ window.BOSSA_MENU =
           "desc": "Le plat national. Haricots noirs mijotés avec de la viande de porc, riz blanc, farofa (farine de manioc grillée), feuilles de chou sautées et tranches d’orange",
           "prix": 25.0,
           "dispo": true,
-          "photo": "assets/photos/feijoada.jpg"
+          "photo": "assets/photos/feijoada.jpg",
+          "trad": {
+            "de": "Das Nationalgericht. Schwarze Bohnen mit Schweinefleisch geschmort, weisser Reis, Farofa (geröstetes Maniokmehl), gedünsteter Kohl und Orangenschnitze",
+            "it": "Il piatto nazionale. Fagioli neri stufati con carne di maiale, riso bianco, farofa (farina di manioca tostata), cavolo saltato e fette d’arancia",
+            "en": "The national dish. Black beans slow-cooked with pork, white rice, farofa (toasted cassava flour), sautéed collard greens and orange slices",
+            "pt": "O prato nacional. Feijão-preto cozido com carne de porco, arroz branco, farofa, couve refogada e fatias de laranja"
+          }
         },
         {
           "nom": "Carne Maluca — Bœuf effiloché",
           "desc": "Une spécialité du Minas Gerais. Bœuf mijoté lentement, effiloché et cuisiné maison avec oignons, poivrons et épices. Servi au choix avec du riz blanc ou dans une focaccia",
           "prix": 22.0,
           "dispo": true,
-          "photo": "assets/photos/carne-maluca.jpg"
+          "photo": "assets/photos/carne-maluca.jpg",
+          "trad": {
+            "de": "Eine Spezialität aus Minas Gerais. Langsam geschmortes Rindfleisch, zerzupft und hausgemacht mit Zwiebeln, Peperoni und Gewürzen. Wahlweise mit weissem Reis oder in einer Focaccia",
+            "it": "Una specialità del Minas Gerais. Manzo stufato lentamente, sfilacciato e cucinato in casa con cipolle, peperoni e spezie. Servito a scelta con riso bianco o in una focaccia",
+            "en": "A speciality from Minas Gerais. Beef slow-cooked, shredded and prepared in-house with onions, peppers and spices. Served with white rice or in a focaccia",
+            "pt": "Uma especialidade de Minas Gerais. Carne cozida lentamente, desfiada e preparada em casa com cebola, pimentão e temperos. Servida com arroz branco ou na focaccia"
+          }
         },
         {
           "nom": "Stroganoff de poulet à la brésilienne",
           "desc": "Le grand classique familial. Émincé de poulet en sauce crème & tomate, riz blanc et fines pommes de terre croustillantes",
           "prix": 20.5,
           "dispo": true,
-          "photo": "assets/photos/stroganoff.jpg"
+          "photo": "assets/photos/stroganoff.jpg",
+          "trad": {
+            "de": "Der grosse Familienklassiker. Hähnchenstreifen in Rahm-Tomaten-Sauce, weisser Reis und feine knusprige Kartoffelstifte",
+            "it": "Il grande classico di famiglia. Straccetti di pollo in salsa di panna e pomodoro, riso bianco e patate a fiammifero croccanti",
+            "en": "The great family classic. Strips of chicken in a cream and tomato sauce, white rice and fine crisp potato sticks",
+            "pt": "O grande clássico da família. Frango em tiras ao molho de creme e tomate, arroz branco e batata palha"
+          }
         }
       ]
     },
@@ -236,13 +364,25 @@ window.BOSSA_MENU =
           "nom": "Spaghetti à la carbonara",
           "desc": "Sauce carbonara à la pancetta fumée, jaune d’œuf, crème, Grana Padano DOP et poivre noir",
           "prix": 14.9,
-          "dispo": true
+          "dispo": true,
+          "trad": {
+            "de": "Carbonara-Sauce mit geräuchertem Pancetta, Eigelb, Rahm, Grana Padano DOP und schwarzem Pfeffer",
+            "it": "Salsa alla carbonara con pancetta affumicata, tuorlo d’uovo, panna, Grana Padano DOP e pepe nero",
+            "en": "Carbonara sauce with smoked pancetta, egg yolk, cream, Grana Padano DOP and black pepper",
+            "pt": "Molho à carbonara com pancetta defumada, gema de ovo, creme, Grana Padano DOP e pimenta-do-reino"
+          }
         },
         {
           "nom": "Risotto aux champignons",
           "desc": "Risotto onctueux aux cèpes et Parmigiano Reggiano",
           "prix": 14.9,
-          "dispo": true
+          "dispo": true,
+          "trad": {
+            "de": "Cremiges Risotto mit Steinpilzen und Parmigiano Reggiano",
+            "it": "Risotto cremoso ai funghi porcini e Parmigiano Reggiano",
+            "en": "Creamy risotto with porcini mushrooms and Parmigiano Reggiano",
+            "pt": "Risoto cremoso de funghi porcini e Parmigiano Reggiano"
+          }
         }
       ]
     },
@@ -254,25 +394,49 @@ window.BOSSA_MENU =
           "nom": "Croissant nature",
           "desc": "Au beurre, doré et croustillant",
           "prix": 2.0,
-          "dispo": true
+          "dispo": true,
+          "trad": {
+            "de": "Mit Butter, goldbraun und knusprig",
+            "it": "Al burro, dorato e croccante",
+            "en": "All-butter, golden and crisp",
+            "pt": "Na manteiga, dourado e crocante"
+          }
         },
         {
           "nom": "Pain au chocolat",
           "desc": "Pâte feuilletée pur beurre, garnie de chocolat",
           "prix": 2.5,
-          "dispo": true
+          "dispo": true,
+          "trad": {
+            "de": "Blätterteig aus reiner Butter, mit Schokolade gefüllt",
+            "it": "Pasta sfoglia al burro, con ripieno di cioccolato",
+            "en": "All-butter puff pastry, filled with chocolate",
+            "pt": "Massa folhada na manteiga, recheada com chocolate"
+          }
         },
         {
           "nom": "Croissant fourré",
           "desc": "Fruits des bois · noisette · chocolat blanc & noisette · pistache",
           "prix": 2.6,
-          "dispo": true
+          "dispo": true,
+          "trad": {
+            "de": "Waldbeeren · Haselnuss · weisse Schokolade & Haselnuss · Pistazie",
+            "it": "Frutti di bosco · nocciola · cioccolato bianco e nocciola · pistacchio",
+            "en": "Forest berries · hazelnut · white chocolate & hazelnut · pistachio",
+            "pt": "Frutas vermelhas · avelã · chocolate branco e avelã · pistache"
+          }
         },
         {
           "nom": "Croissant salé",
           "desc": "Jambon & fromage · Salami & fromage · Jambon cru & fromage (+0,70)",
           "prix": 4.8,
-          "dispo": true
+          "dispo": true,
+          "trad": {
+            "de": "Schinken & Käse · Salami & Käse · Rohschinken & Käse (+0.70)",
+            "it": "Prosciutto e formaggio · Salame e formaggio · Prosciutto crudo e formaggio (+0,70)",
+            "en": "Ham & cheese · Salami & cheese · Cured ham & cheese (+0.70)",
+            "pt": "Presunto e queijo · Salame e queijo · Presunto cru e queijo (+0,70)"
+          }
         }
       ]
     },
@@ -284,31 +448,61 @@ window.BOSSA_MENU =
           "nom": "Cheesecake sans gluten",
           "desc": "Dattes, amandes & avoine",
           "prix": 4.5,
-          "dispo": true
+          "dispo": true,
+          "trad": {
+            "de": "Datteln, Mandeln & Hafer",
+            "it": "Datteri, mandorle e avena",
+            "en": "Dates, almonds & oats",
+            "pt": "Tâmaras, amêndoas e aveia"
+          }
         },
         {
           "nom": "Vegan Cake aux amandes",
           "desc": "À base de farine d’amande et de raisins secs. Sans lactose et sans gluten",
           "prix": 4.5,
-          "dispo": true
+          "dispo": true,
+          "trad": {
+            "de": "Aus Mandelmehl und Rosinen. Laktose- und glutenfrei",
+            "it": "A base di farina di mandorle e uvetta. Senza lattosio e senza glutine",
+            "en": "Made with almond flour and raisins. Lactose-free and gluten-free",
+            "pt": "Feito com farinha de amêndoa e uvas-passas. Sem lactose e sem glúten"
+          }
         },
         {
           "nom": "Gâteau brésilien à la carotte",
           "desc": "À la carotte, nappé d’une sauce au chocolat fondant",
           "prix": 4.5,
-          "dispo": true
+          "dispo": true,
+          "trad": {
+            "de": "Mit Karotten, überzogen mit zartschmelzender Schokoladensauce",
+            "it": "Alla carota, ricoperta da una salsa al cioccolato fondente",
+            "en": "Carrot cake topped with a melting chocolate sauce",
+            "pt": "De cenoura, coberto com calda de chocolate"
+          }
         },
         {
           "nom": "Muffin aux carottes et au chocolat",
           "desc": "Cake aux carottes et aux noix, parfumé à la cannelle, avec des pépites de chocolat",
           "prix": 4.5,
-          "dispo": true
+          "dispo": true,
+          "trad": {
+            "de": "Karotten-Nuss-Kuchen mit Zimt und Schokoladenstückchen",
+            "it": "Torta di carote e noci, profumata alla cannella, con gocce di cioccolato",
+            "en": "Carrot and walnut cake, scented with cinnamon, with chocolate chips",
+            "pt": "Bolo de cenoura com nozes, perfumado com canela e gotas de chocolate"
+          }
         },
         {
           "nom": "Cookie",
           "desc": "Biscuit moelleux aux pépites de chocolat",
           "prix": 3.9,
-          "dispo": true
+          "dispo": true,
+          "trad": {
+            "de": "Weiches Gebäck mit Schokoladenstückchen",
+            "it": "Biscotto morbido con gocce di cioccolato",
+            "en": "Soft cookie with chocolate chips",
+            "pt": "Biscoito macio com gotas de chocolate"
+          }
         }
       ]
     },
@@ -320,13 +514,25 @@ window.BOSSA_MENU =
           "nom": "Tartufo noisette & chocolat",
           "desc": "Glace noisette et chocolat, cœur fondant",
           "prix": 6.9,
-          "dispo": true
+          "dispo": true,
+          "trad": {
+            "de": "Haselnuss- und Schokoladeneis mit flüssigem Kern",
+            "it": "Gelato alla nocciola e cioccolato, cuore morbido",
+            "en": "Hazelnut and chocolate ice cream with a molten centre",
+            "pt": "Sorvete de avelã e chocolate, com recheio cremoso"
+          }
         },
         {
           "nom": "Tartufo pistache",
           "desc": "Glace à la pistache, cœur fondant et chocolat blanc",
           "prix": 6.9,
-          "dispo": true
+          "dispo": true,
+          "trad": {
+            "de": "Pistazieneis mit flüssigem Kern und weisser Schokolade",
+            "it": "Gelato al pistacchio, cuore morbido e cioccolato bianco",
+            "en": "Pistachio ice cream with a molten centre and white chocolate",
+            "pt": "Sorvete de pistache, com recheio cremoso e chocolate branco"
+          }
         }
       ]
     },
@@ -339,7 +545,13 @@ window.BOSSA_MENU =
           "desc": "Chocolat noir 64 % d’origine de Madagascar, intense et onctueux. Supplément crème chantilly ou lait végétal + 0,50",
           "prix": 6.0,
           "dispo": true,
-          "photo": "assets/photos/chocolat-chaud.jpg"
+          "photo": "assets/photos/chocolat-chaud.jpg",
+          "trad": {
+            "de": "Dunkle Schokolade 64 % aus Madagaskar, intensiv und samtig. Zuschlag Schlagrahm oder Pflanzenmilch + 0.50",
+            "it": "Cioccolato fondente 64 % del Madagascar, intenso e vellutato. Supplemento panna montata o latte vegetale + 0,50",
+            "en": "64 % dark chocolate from Madagascar, intense and velvety. Whipped cream or plant-based milk + 0.50",
+            "pt": "Chocolate amargo 64 % de Madagascar, intenso e aveludado. Acréscimo de chantilly ou leite vegetal + 0,50"
+          }
         },
         {
           "nom": "Espresso",
@@ -411,7 +623,13 @@ window.BOSSA_MENU =
           "nom": "Thés et infusions bio",
           "desc": "Thé noir, thé vert, camomille, menthe poivrée, verveine",
           "prix": 4.5,
-          "dispo": true
+          "dispo": true,
+          "trad": {
+            "de": "Schwarztee, Grüntee, Kamille, Pfefferminze, Eisenkraut",
+            "it": "Tè nero, tè verde, camomilla, menta piperita, verbena",
+            "en": "Black tea, green tea, camomile, peppermint, verbena",
+            "pt": "Chá preto, chá verde, camomila, hortelã-pimenta, erva-cidreira"
+          }
         }
       ]
     },
@@ -423,13 +641,25 @@ window.BOSSA_MENU =
           "nom": "Jus d’orange frais 2 dl",
           "desc": "100 % naturel, pressé à la minute",
           "prix": 6.5,
-          "dispo": false
+          "dispo": false,
+          "trad": {
+            "de": "100 % natürlich, frisch gepresst",
+            "it": "100 % naturale, spremuto al momento",
+            "en": "100 % natural, freshly squeezed",
+            "pt": "100 % natural, espremido na hora"
+          }
         },
         {
           "nom": "Jus d’orange frais 3 dl",
           "desc": "100 % naturel, pressé à la minute",
           "prix": 8.5,
-          "dispo": false
+          "dispo": false,
+          "trad": {
+            "de": "100 % natürlich, frisch gepresst",
+            "it": "100 % naturale, spremuto al momento",
+            "en": "100 % natural, freshly squeezed",
+            "pt": "100 % natural, espremido na hora"
+          }
         },
         {
           "nom": "Jus de pêche 2 dl",
@@ -609,19 +839,37 @@ window.BOSSA_MENU =
           "nom": "Saint-Saphorin — Lavaux · blanc (bouteille)",
           "desc": "Sélection vaudoise",
           "prix": 41.0,
-          "dispo": true
+          "dispo": true,
+          "trad": {
+            "de": "Waadtländer Auswahl",
+            "it": "Selezione vodese",
+            "en": "Vaud selection",
+            "pt": "Seleção do cantão de Vaud"
+          }
         },
         {
           "nom": "Assemblage La Côte · rouge (bouteille)",
           "desc": "Sélection vaudoise",
           "prix": 43.0,
-          "dispo": true
+          "dispo": true,
+          "trad": {
+            "de": "Waadtländer Auswahl",
+            "it": "Selezione vodese",
+            "en": "Vaud selection",
+            "pt": "Seleção do cantão de Vaud"
+          }
         },
         {
           "nom": "Gamay La Côte AOC · rosé (bouteille)",
           "desc": "Sélection vaudoise",
           "prix": 40.0,
-          "dispo": true
+          "dispo": true,
+          "trad": {
+            "de": "Waadtländer Auswahl",
+            "it": "Selezione vodese",
+            "en": "Vaud selection",
+            "pt": "Seleção do cantão de Vaud"
+          }
         },
         {
           "nom": "L’Escarelle, Provence · rosé (bouteille)",
@@ -645,19 +893,37 @@ window.BOSSA_MENU =
           "nom": "Saint-Saphorin — Lavaux · blanc (1 dl)",
           "desc": "Sélection vaudoise",
           "prix": 6.5,
-          "dispo": false
+          "dispo": false,
+          "trad": {
+            "de": "Waadtländer Auswahl",
+            "it": "Selezione vodese",
+            "en": "Vaud selection",
+            "pt": "Seleção do cantão de Vaud"
+          }
         },
         {
           "nom": "Assemblage La Côte · rouge (1 dl)",
           "desc": "Sélection vaudoise",
           "prix": 6.5,
-          "dispo": false
+          "dispo": false,
+          "trad": {
+            "de": "Waadtländer Auswahl",
+            "it": "Selezione vodese",
+            "en": "Vaud selection",
+            "pt": "Seleção do cantão de Vaud"
+          }
         },
         {
           "nom": "Gamay La Côte AOC · rosé (1 dl)",
           "desc": "Sélection vaudoise",
           "prix": 6.0,
-          "dispo": false
+          "dispo": false,
+          "trad": {
+            "de": "Waadtländer Auswahl",
+            "it": "Selezione vodese",
+            "en": "Vaud selection",
+            "pt": "Seleção do cantão de Vaud"
+          }
         },
         {
           "nom": "L’Escarelle, Provence · rosé (1 dl)",

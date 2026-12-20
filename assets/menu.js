@@ -512,7 +512,8 @@ window.BOSSA_MENU =
             "it": "Al burro, dorato e croccante",
             "en": "All-butter, golden and crisp",
             "pt": "Na manteiga, dourado e crocante"
-          }
+          },
+          "photo": "assets/photos/croissant-nature.jpg"
         },
         {
           "nom": "Pain au chocolat",
@@ -524,7 +525,8 @@ window.BOSSA_MENU =
             "it": "Pasta sfoglia al burro, con ripieno di cioccolato",
             "en": "All-butter puff pastry, filled with chocolate",
             "pt": "Massa folhada na manteiga, recheada com chocolate"
-          }
+          },
+          "photo": "assets/photos/pain-au-chocolat.jpg"
         },
         {
           "nom": "Croissant fourré",
@@ -536,7 +538,8 @@ window.BOSSA_MENU =
             "it": "Frutti di bosco · nocciola · cioccolato bianco e nocciola · pistacchio",
             "en": "Forest berries · hazelnut · white chocolate & hazelnut · pistachio",
             "pt": "Frutas vermelhas · avelã · chocolate branco e avelã · pistache"
-          }
+          },
+          "photo": "assets/photos/croissant-fourre.jpg"
         },
         {
           "nom": "Croissant salé",

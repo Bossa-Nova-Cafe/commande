@@ -97,7 +97,8 @@ window.BOSSA_MENU =
             "it": "Caffè, espresso o ristretto + 1 dl di succo d’arancia + 1 croissant semplice. Valido dalle 6 alle 11",
             "en": "Coffee, espresso or ristretto + 1 dl orange juice + 1 plain croissant. Valid from 6 to 11 a.m.",
             "pt": "Café, espresso ou ristretto + 1 dl de suco de laranja + 1 croissant simples. Válido das 6h às 11h"
-          }
+          },
+          "photo": "assets/photos/bom-dia-bonjour.jpg"
         },
         {
           "nom": "Café + Croissant",

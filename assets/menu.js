@@ -193,6 +193,20 @@ window.BOSSA_MENU =
             "pt": "Pastel crocante, recheado com presunto e queijo derretido"
           },
           "photo": "assets/photos/pastel-jambon-fromage.jpg"
+        },
+        {
+          "nom": "Combo Festa – 20 pièces",
+          "desc": "Un délicieux assortiment de 12 mini coxinhas croustillantes au poulet et de 8 pães de queijo maison. Idéal pour un apéritif aux saveurs du Brésil, à partager entre amis ou en famille.",
+          "prix": 35,
+          "dispo": true,
+          "photo": "assets/photos/combo-festa-20-pieces.jpg"
+        },
+        {
+          "nom": "Combo Festa Grande – 40 pièces",
+          "desc": "Un généreux assortiment de 24 mini coxinhas croustillantes au poulet et catupiry et de 16 pães de queijo maison. Parfait pour vos anniversaires, fêtes et moments conviviaux.",
+          "prix": 65,
+          "dispo": true,
+          "photo": "assets/photos/combo-festa-grande-40-pieces.jpg"
         }
       ]
     },

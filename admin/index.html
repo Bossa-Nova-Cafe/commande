@@ -523,7 +523,9 @@ code{background:#EFEAE0;padding:1px 5px;border-radius:5px;font-size:13px}
       var pr = cible.promo;
       bloc.className = "trads promo" + (promoActive(pr) ? " active" : "");
       if (!pr || !(pr.valeur > 0)) {
-        titre.textContent = "Promotion — aucune";
+        titre.textContent = cible.sansPromo
+          ? "Promotion — aucune, et à l’écart de celles de la catégorie"
+          : "Promotion — aucune";
       } else {
         var t = "Promotion — −" + nombreCourt(pr.valeur) + (pr.type === "pct" ? " %" : " CHF");
         if (pr.des || pr.jusqua) {
@@ -554,15 +556,18 @@ code{background:#EFEAE0;padding:1px 5px;border-radius:5px;font-size:13px}
           apercu.textContent = nombreCourt(cible.prix) + " CHF  →  " + n.toFixed(2) + " CHF";
         }
       } else {
-        var dessus = (cible.plats || []).filter(function (x) {
-          return x.dispo !== false && typeof x.prix === "number" && prixRemise(x.prix, pr) != null;
+        var eligibles = (cible.plats || []).filter(function (x) {
+          return x.dispo !== false && typeof x.prix === "number" && !x.sansPromo;
+        });
+        var dessus = eligibles.filter(function (x) { return prixRemise(x.prix, pr) != null; }).length;
+        var exclus = (cible.plats || []).filter(function (x) {
+          return x.dispo !== false && typeof x.prix === "number" && x.sansPromo;
         }).length;
-        var total = (cible.plats || []).filter(function (x) {
-          return x.dispo !== false && typeof x.prix === "number";
-        }).length;
-        apercu.textContent = dessus + " produit(s) sur " + total + " en promotion dans cette catégorie."
-          + (surQuoi === "categorie" ? " Une promotion posée sur un produit l’emporte sur celle-ci." : "");
-        if (dessus < total) apercu.className = "promo-apercu err";
+        var t = dessus + " produit(s) sur " + eligibles.length + " en promotion dans cette catégorie.";
+        if (exclus) t += " " + exclus + " produit(s) mis à l’écart.";
+        t += " Une promotion posée sur un produit l’emporte sur celle-ci.";
+        apercu.textContent = t;
+        if (dessus < eligibles.length) apercu.className = "promo-apercu err";
       }
     }
 
@@ -657,6 +662,21 @@ code{background:#EFEAE0;padding:1px 5px;border-radius:5px;font-size:13px}
     bloc.appendChild(l3);
     bloc.appendChild(el("p", "vide-note",
       "La remise s\u2019applique au moment de la commande, pas à l\u2019heure de retrait."));
+
+    if (surQuoi === "produit") {
+      var bascule = el("label", "bascule exclure");
+      bascule.style.marginTop = "12px";
+      var cbx = document.createElement("input");
+      cbx.type = "checkbox";
+      cbx.checked = !!cible.sansPromo;
+      cbx.addEventListener("change", function () {
+        if (cbx.checked) cible.sansPromo = true; else delete cible.sansPromo;
+        etat(); marquer();
+      });
+      bascule.appendChild(cbx);
+      bascule.appendChild(document.createTextNode("Jamais de promotion de catégorie"));
+      bloc.appendChild(bascule);
+    }
 
     bloc.appendChild(apercu);
 

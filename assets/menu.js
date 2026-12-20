@@ -7,6 +7,7 @@
    sur un produit, facultatif. Celle du produit l'emporte sur celle de sa
    catégorie. Sans "du" ni "au", elle court jusqu'à ce qu'on la retire.
    "des" et "jusqua" ("19:00") la limitent à une tranche horaire, chaque jour.
+   "sansPromo": true sur un produit l'exclut des promotions de sa catégorie.
    "photo" = chemin d'une vignette, facultatif. Un plat sans photo
    s'affiche normalement. Les photos se déposent depuis la page /admin.
 
@@ -210,7 +211,8 @@ window.BOSSA_MENU =
             "it": "Un delizioso assortimento di 12 mini coxinhas croccanti al pollo e 8 pães de queijo fatti in casa. Ideale per un aperitivo dai sapori del Brasile, da condividere con amici o in famiglia.",
             "en": "A delicious assortment of 12 crisp mini coxinhas with chicken and 8 house-made pães de queijo. Perfect for Brazilian-flavoured drinks, to share with friends or family.",
             "pt": "Um delicioso sortido de 12 mini coxinhas crocantes de frango e 8 pães de queijo caseiros. Ideal para um happy hour com sabores do Brasil, para dividir com amigos ou em família."
-          }
+          },
+          "sansPromo": true
         },
         {
           "nom": "Combo Festa Grande – 40 pièces",
@@ -223,9 +225,15 @@ window.BOSSA_MENU =
             "it": "Un generoso assortimento di 24 mini coxinhas croccanti al pollo e catupiry e 16 pães de queijo fatti in casa. Perfetto per compleanni, feste e momenti in compagnia.",
             "en": "A generous assortment of 24 crisp mini coxinhas with chicken and catupiry and 16 house-made pães de queijo. Perfect for birthdays, parties and get-togethers.",
             "pt": "Um sortido generoso de 24 mini coxinhas crocantes de frango com catupiry e 16 pães de queijo caseiros. Perfeito para aniversários, festas e momentos entre amigos."
-          }
+          },
+          "sansPromo": true
         }
-      ]
+      ],
+      "promo": {
+        "type": "pct",
+        "valeur": 40,
+        "des": "19:00"
+      }
     },
     {
       "titre": "Focaccias",
@@ -508,7 +516,12 @@ window.BOSSA_MENU =
             "pt": "Presunto e queijo · Salame e queijo · Presunto cru e queijo (+0,70)"
           }
         }
-      ]
+      ],
+      "promo": {
+        "type": "pct",
+        "valeur": 40,
+        "des": "19:00"
+      }
     },
     {
       "titre": "Gâteaux maison",

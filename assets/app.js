@@ -98,8 +98,14 @@
     return pr;
   }
 
+  /* « sansPromo » met un produit à l'abri des promotions de sa catégorie —
+     les combos ne suivent pas le rabais du soir. Une promotion posée sur le
+     produit lui-même reste possible et l'emporte toujours. */
   function promoDe(p, sec) {
-    return promoActive(p && p.promo) || promoActive(sec && sec.promo);
+    var sienne = promoActive(p && p.promo);
+    if (sienne) return sienne;
+    if (p && p.sansPromo) return null;
+    return promoActive(sec && sec.promo);
   }
 
   /* Rend le prix remisé, ou null si la promotion ne s'applique pas.

@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Bossa Nova — Gestion de la carte</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
+<style>
+:root{--vert:#1B4332;--vert-clair:#2D6A4F;--or:#F2B705;--creme:#FAF7F0;--blanc:#fff;
+      --encre:#1A1A17;--gris:#5B6B61;--trait:#E4DED1;--rouge:#A4303F}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--creme);color:var(--encre);
+     font-family:Poppins,system-ui,-apple-system,sans-serif;line-height:1.5;padding-bottom:96px}
+.wrap{max-width:860px;margin:0 auto;padding-inline:18px}
+header{background:var(--vert);padding:16px 0}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header img{width:min(200px,50vw);height:auto;display:block}
+header .role{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#C7DED0}
+h1{font-size:clamp(22px,4vw,30px);margin:28px 0 6px}
+.sous{margin:0 0 24px;color:var(--gris);font-size:15px}
+.carte-bloc{background:var(--blanc);border:1px solid var(--trait);border-radius:16px;
+            padding:20px;margin-bottom:18px}
+label{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
+input[type=text],input[type=number],input[type=password],textarea{
+  width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--trait);border-radius:10px;
+  font:400 15px Poppins,sans-serif;background:#fff;color:var(--encre)}
+textarea{min-height:60px;resize:vertical}
+button{font-family:inherit;cursor:pointer}
+.btn{min-height:44px;padding:0 20px;border-radius:999px;border:1.5px solid var(--vert);
+     background:var(--vert);color:#fff;font:600 15px Poppins,sans-serif}
+.btn.creux{background:none;color:var(--vert)}
+.btn.danger{border-color:var(--rouge);color:var(--rouge);background:none}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.ptt{min-height:34px;padding:0 10px;border-radius:999px;border:1px solid var(--trait);
+     background:#fff;font:500 13px Poppins,sans-serif;color:var(--gris)}
+.ptt.sup{color:var(--rouge);border-color:#E7C9CE}
+.section{background:var(--blanc);border:1px solid var(--trait);border-radius:16px;
+         padding:18px;margin-bottom:16px}
+.section-tete{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;
+              border-bottom:2px solid var(--vert);padding-bottom:14px;margin-bottom:6px}
+.section-tete .champ{flex:1 1 220px;min-width:0}
+.outils{display:flex;gap:6px;align-items:center}
+.plat{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0;border-bottom:1px solid var(--trait)}
+.plat:last-of-type{border-bottom:none}
+.plat .texte{flex:1 1 320px;min-width:0}
+.plat .cote{flex:0 0 auto;display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+.plat .prix{width:130px}
+.ligne-desc{margin-top:10px}
+.bascule{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;white-space:nowrap}
+.bascule input{width:20px;height:20px;accent-color:var(--vert-clair);margin:0}
+.etiq{display:inline-block;font-size:11.5px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;
+      padding:3px 9px;border-radius:999px;margin-left:8px;vertical-align:2px}
+.etiq.masque{background:#F4E6C8;color:#7A5A06}
+.aide{font-size:13px;color:var(--gris);margin:6px 0 0}
+.barre{position:fixed;left:0;right:0;bottom:0;background:var(--blanc);
+       border-top:1px solid var(--trait);padding:12px 0;z-index:9}
+.barre .wrap{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.etat{font-size:14px;min-height:21px}
+.etat.ok{color:var(--vert-clair);font-weight:600}
+.etat.err{color:var(--rouge);font-weight:600}
+.cache{display:none}
+details{margin-top:14px}
+summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--vert-clair)}
+details .aide{margin-top:10px}
+code{background:#EFEAE0;padding:1px 5px;border-radius:5px;font-size:13px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <img src="../assets/logo.svg" alt="Bossa Nova Café">
+    <div class="role">Gestion de la carte</div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div id="ecran-cle">
+    <h1>Gestion de la carte</h1>
+    <p class="sous">Modifier les prix, la composition, et masquer un produit en rupture.</p>
+    <div class="carte-bloc">
+      <label for="cle">Clé d'accès</label>
+      <input id="cle" type="password" autocomplete="off" spellcheck="false"
+             placeholder="Colle ici ta clé GitHub">
+      <p class="aide">Elle reste sur cet appareil et n'est jamais envoyée ailleurs qu'à GitHub.</p>
+      <div style="margin-top:16px;display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+        <button class="btn" id="btn-ouvrir">Ouvrir la carte</button>
+        <span class="etat" id="etat-cle"></span>
+      </div>
+      <details>
+        <summary>Je n'ai pas encore de clé</summary>
+        <p class="aide">
+          Sur <code>github.com</code> → photo de profil → <b>Settings</b> → tout en bas
+          <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Fine-grained tokens</b> →
+          <b>Generate new token</b>.<br><br>
+          Dans le formulaire : <b>Resource owner</b> = <code>Bossa-Nova-Cafe</code>,
+          <b>Repository access</b> = <i>Only select repositories</i> → <code>commande</code>,
+          puis <b>Repository permissions</b> → <b>Contents</b> = <i>Read and write</i>.<br><br>
+          Génère, copie la clé, colle-la ci-dessus. Garde-la aussi dans ton gestionnaire
+          de mots de passe : GitHub ne la réaffichera plus.
+        </p>
+      </details>
+    </div>
+  </div>
+
+  <div id="ecran-carte" class="cache">
+    <h1>La carte</h1>
+    <p class="sous" id="sous-carte"></p>
+
+    <div class="carte-bloc">
+      <div style="display:flex;gap:16px;flex-wrap:wrap">
+        <div style="flex:1 1 200px">
+          <label for="frais">Frais de livraison (CHF)</label>
+          <input id="frais" type="number" step="0.1" min="0" inputmode="decimal">
+        </div>
+        <div style="flex:1 1 200px">
+          <label for="rayon">Rayon de livraison (km)</label>
+          <input id="rayon" type="number" step="0.1" min="0" inputmode="decimal">
+        </div>
+      </div>
+    </div>
+
+    <div id="sections"></div>
+
+    <button class="btn creux" id="btn-section" style="margin:4px 0 20px">+ Ajouter une catégorie</button>
+  </div>
+
+</main>
+
+<div class="barre cache" id="barre">
+  <div class="wrap">
+    <span class="etat" id="etat"></span>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn creux" id="btn-recharger">Recharger</button>
+      <button class="btn" id="btn-enregistrer">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var DEPOT   = "Bossa-Nova-Cafe/commande";
+  var CHEMIN  = "assets/menu.js";
+  var BRANCHE = "main";
+  var MEMOIRE = "bossa_cle_carte";
+
+  var donnees = null, entete = "", sha = null, cle = "";
+
+  /* ---------- lecture / écriture du fichier menu.js ---------- */
+
+  function analyser(texte) {
+    var i = texte.indexOf("window.BOSSA_MENU");
+    if (i < 0) throw new Error("Fichier menu.js inattendu : repère introuvable.");
+    var tete = texte.slice(0, i);
+    var reste = texte.slice(i);
+    var eq = reste.indexOf("=");
+    if (eq < 0) throw new Error("Fichier menu.js inattendu : affectation introuvable.");
+    var corps = reste.slice(eq + 1).trim().replace(/;\s*$/, "");
+    return { entete: tete, donnees: JSON.parse(corps) };
+  }
+
+  function composer(tete, obj) {
+    return tete + "window.BOSSA_MENU = \n" + JSON.stringify(obj, null, 2) + "\n;\n";
+  }
+
+  function versTexte(b64) {
+    var brut = atob(b64.replace(/\s/g, ""));
+    var oct = new Uint8Array(brut.length);
+    for (var i = 0; i < brut.length; i++) oct[i] = brut.charCodeAt(i);
+    return new TextDecoder("utf-8").decode(oct);
+  }
+
+  function versBase64(texte) {
+    var oct = new TextEncoder().encode(texte), s = "";
+    for (var i = 0; i < oct.length; i++) s += String.fromCharCode(oct[i]);
+    return btoa(s);
+  }
+
+  function api(methode, corps) {
+    var url = "https://api.github.com/repos/" + DEPOT + "/contents/" + CHEMIN;
+    if (methode === "GET") url += "?ref=" + BRANCHE + "&t=" + Date.now();
+    return fetch(url, {
+      method: methode,
+      headers: {
+        "Authorization": "Bearer " + cle,
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28"
+      },
+      body: corps ? JSON.stringify(corps) : undefined
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) {
+          var m = j && j.message ? j.message : "erreur " + r.status;
+          if (r.status === 401) m = "Clé refusée par GitHub. Vérifie qu'elle est complète et pas expirée.";
+          if (r.status === 404) m = "Dépôt ou fichier introuvable. La clé a-t-elle bien accès à « commande » ?";
+          if (r.status === 403) m = "Accès refusé. Il manque la permission Contents : Read and write.";
+          if (r.status === 409) m = "Le fichier a changé entre-temps. Clique sur Recharger.";
+          var e = new Error(m); e.statut = r.status; throw e;
+        }
+        return j;
+      });
+    });
+  }
+
+  /* ---------- petites briques d'interface ---------- */
+
+  function el(balise, classe, texte) {
+    var n = document.createElement(balise);
+    if (classe) n.className = classe;
+    if (texte != null) n.textContent = texte;
+    return n;
+  }
+
+  function champ(etiquette, valeur, surSaisie, type) {
+    var enveloppe = el("div", "champ");
+    var id = "c" + Math.random().toString(36).slice(2, 9);
+    var l = el("label", null, etiquette); l.htmlFor = id;
+    var i = document.createElement("input");
+    i.id = id; i.type = type || "text"; i.value = valeur == null ? "" : valeur;
+    if (type === "decimal") { i.type = "text"; i.inputMode = "decimal";
+      i.autocomplete = "off"; i.spellcheck = false; }
+    i.addEventListener("input", function () { surSaisie(i.value); marquer(); });
+    enveloppe.appendChild(l); enveloppe.appendChild(i);
+    return enveloppe;
+  }
+
+  var modifie = false;
+  function marquer() {
+    modifie = true;
+    dire("Modifications non enregistrées.", "");
+  }
+
+  function dire(message, genre) {
+    var n = document.getElementById("etat");
+    n.textContent = message;
+    n.className = "etat " + (genre || "");
+  }
+
+  /* ---------- rendu de la carte ---------- */
+
+  function dessiner() {
+    var hote = document.getElementById("sections");
+    hote.textContent = "";
+    donnees.sections = donnees.sections || [];
+    donnees.sections.forEach(function (sec, iSec) {
+      hote.appendChild(dessinerSection(sec, iSec));
+    });
+    majCompteur();
+  }
+
+  function majCompteur() {
+    var nbCat = donnees.sections.length, nbTot = compter(), nbVus = compterVisibles();
+    document.getElementById("sous-carte").textContent =
+      nbCat + (nbCat > 1 ? " catégories, " : " catégorie, ")
+      + nbTot + (nbTot > 1 ? " produits · " : " produit · ")
+      + nbVus + (nbVus > 1 ? " visibles" : " visible") + " sur le site";
+  }
+
+  function compter() {
+    return donnees.sections.reduce(function (s, x) { return s + (x.plats || []).length; }, 0);
+  }
+  function compterVisibles() {
+    return donnees.sections.reduce(function (s, x) {
+      return s + (x.plats || []).filter(function (p) {
+        return p.dispo !== false && typeof p.prix === "number";
+      }).length;
+    }, 0);
+  }
+
+  function bouger(tableau, de, vers) {
+    if (vers < 0 || vers >= tableau.length) return;
+    var x = tableau.splice(de, 1)[0];
+    tableau.splice(vers, 0, x);
+    marquer(); dessiner();
+  }
+
+  function dessinerSection(sec, iSec) {
+    var bloc = el("div", "section");
+    var tete = el("div", "section-tete");
+
+    tete.appendChild(champ("Catégorie", sec.titre, function (v) { sec.titre = v; }));
+    tete.appendChild(champ("Précision (facultatif)", sec.note, function (v) { sec.note = v; }));
+
+    var outils = el("div", "outils");
+    var haut = el("button", "ptt", "↑"); haut.title = "Monter la catégorie";
+    haut.onclick = function () { bouger(donnees.sections, iSec, iSec - 1); };
+    var bas = el("button", "ptt", "↓"); bas.title = "Descendre la catégorie";
+    bas.onclick = function () { bouger(donnees.sections, iSec, iSec + 1); };
+    var sup = el("button", "ptt sup", "Supprimer");
+    sup.onclick = function () {
+      if (!confirm("Supprimer la catégorie « " + (sec.titre || "sans titre") + " » et ses "
+          + (sec.plats || []).length + " produit(s) ?")) return;
+      donnees.sections.splice(iSec, 1); marquer(); dessiner();
+    };
+    outils.appendChild(haut); outils.appendChild(bas); outils.appendChild(sup);
+    tete.appendChild(outils);
+    bloc.appendChild(tete);
+
+    sec.plats = sec.plats || [];
+    sec.plats.forEach(function (plat, iPlat) {
+      bloc.appendChild(dessinerPlat(sec, plat, iPlat));
+    });
+
+    var ajout = el("button", "btn creux", "+ Ajouter un produit");
+    ajout.style.marginTop = "14px";
+    ajout.onclick = function () {
+      sec.plats.push({ nom: "", desc: "", prix: null, dispo: true });
+      marquer(); dessiner();
+    };
+    bloc.appendChild(ajout);
+    return bloc;
+  }
+
+  function dessinerPlat(sec, plat, iPlat) {
+    var ligne = el("div", "plat");
+
+    var texte = el("div", "texte");
+    var cNom = champ("Produit", plat.nom, function (v) { plat.nom = v; });
+    var lblNom = cNom.querySelector("label");
+    function majEtiquette() {
+      var vieille = lblNom.querySelector(".etiq");
+      if (vieille) lblNom.removeChild(vieille);
+      if (plat.dispo === false || typeof plat.prix !== "number") {
+        lblNom.appendChild(el("span", "etiq masque",
+          plat.dispo === false ? "en rupture" : "sans prix"));
+      }
+    }
+    majEtiquette();
+    texte.appendChild(cNom);
+
+    var cDesc = el("div", "ligne-desc");
+    var idD = "d" + Math.random().toString(36).slice(2, 9);
+    var lD = el("label", null, "Composition"); lD.htmlFor = idD;
+    var ta = document.createElement("textarea");
+    ta.id = idD; ta.rows = 2; ta.value = plat.desc || "";
+    ta.addEventListener("input", function () { plat.desc = ta.value; marquer(); });
+    cDesc.appendChild(lD); cDesc.appendChild(ta);
+    texte.appendChild(cDesc);
+    ligne.appendChild(texte);
+
+    var cote = el("div", "cote");
+
+    var cPrix = champ("Prix (CHF)", typeof plat.prix === "number" ? plat.prix : "",
+      function (v) {
+        var t = String(v).replace(",", ".").trim();
+        plat.prix = t === "" ? null : (isNaN(parseFloat(t)) ? null : parseFloat(t));
+      }, "decimal");
+    cPrix.className = "champ prix";
+    cPrix.querySelector("input").addEventListener("input", function () {
+      majEtiquette(); majCompteur();
+    });
+    cote.appendChild(cPrix);
+
+    var bascule = el("label", "bascule");
+    var cb = document.createElement("input");
+    cb.type = "checkbox"; cb.checked = plat.dispo !== false;
+    cb.addEventListener("change", function () {
+      plat.dispo = cb.checked; marquer(); majEtiquette(); majCompteur();
+    });
+    bascule.appendChild(cb);
+    bascule.appendChild(document.createTextNode("En vente"));
+    cote.appendChild(bascule);
+
+    var outils = el("div", "outils");
+    var haut = el("button", "ptt", "↑"); haut.title = "Monter le produit";
+    haut.onclick = function () { bouger(sec.plats, iPlat, iPlat - 1); };
+    var bas = el("button", "ptt", "↓"); bas.title = "Descendre le produit";
+    bas.onclick = function () { bouger(sec.plats, iPlat, iPlat + 1); };
+    var sup = el("button", "ptt sup", "Supprimer");
+    sup.onclick = function () {
+      if (!confirm("Supprimer définitivement « " + (plat.nom || "ce produit")
+          + " » ? Pour une rupture passagère, décoche plutôt « En vente ».")) return;
+      sec.plats.splice(iPlat, 1); marquer(); dessiner();
+    };
+    outils.appendChild(haut); outils.appendChild(bas); outils.appendChild(sup);
+    cote.appendChild(outils);
+
+    ligne.appendChild(cote);
+    return ligne;
+  }
+
+  /* ---------- chargement et enregistrement ---------- */
+
+  function charger(silencieux) {
+    dire("Lecture de la carte…", "");
+    return api("GET").then(function (j) {
+      var brut = versTexte(j.content);
+      var lu = analyser(brut);
+      entete = lu.entete; donnees = lu.donnees; sha = j.sha;
+      donnees.sections = donnees.sections || [];
+      document.getElementById("frais").value =
+        typeof donnees.frais_livraison === "number" ? donnees.frais_livraison : "";
+      document.getElementById("rayon").value =
+        typeof donnees.rayon_km === "number" ? donnees.rayon_km : "";
+      document.getElementById("ecran-cle").classList.add("cache");
+      document.getElementById("ecran-carte").classList.remove("cache");
+      document.getElementById("barre").classList.remove("cache");
+      modifie = false;
+      dessiner();
+      dire(silencieux ? "" : "Carte chargée.", "ok");
+    });
+  }
+
+  function enregistrer() {
+    var b = document.getElementById("btn-enregistrer");
+    var vides = [];
+    donnees.sections.forEach(function (s) {
+      (s.plats || []).forEach(function (p) { if (!String(p.nom || "").trim()) vides.push(1); });
+    });
+    if (vides.length) {
+      dire(vides.length + " produit(s) sans nom. Nomme-les ou supprime-les avant d'enregistrer.", "err");
+      return;
+    }
+    b.disabled = true;
+    dire("Enregistrement…", "");
+    var texte = composer(entete, donnees);
+    api("PUT", {
+      message: "Mise à jour de la carte depuis la page de gestion",
+      content: versBase64(texte),
+      sha: sha,
+      branch: BRANCHE
+    }).then(function (j) {
+      sha = j.content.sha;
+      modifie = false;
+      dire("Enregistré. Le site se met à jour d'ici une minute.", "ok");
+      dessiner();
+    }).catch(function (e) {
+      dire(e.message, "err");
+    }).then(function () { b.disabled = false; });
+  }
+
+  /* ---------- branchements ---------- */
+
+  document.getElementById("btn-ouvrir").onclick = function () {
+    var saisie = document.getElementById("cle").value.trim();
+    var n = document.getElementById("etat-cle");
+    if (!saisie) { n.textContent = "Colle d'abord ta clé."; n.className = "etat err"; return; }
+    cle = saisie;
+    n.textContent = "Connexion…"; n.className = "etat";
+    charger().then(function () {
+      try { localStorage.setItem(MEMOIRE, cle); } catch (e) {}
+    }).catch(function (e) {
+      n.textContent = e.message; n.className = "etat err";
+    });
+  };
+
+  document.getElementById("btn-recharger").onclick = function () {
+    if (modifie && !confirm("Tes modifications non enregistrées seront perdues. Continuer ?")) return;
+    charger().catch(function (e) { dire(e.message, "err"); });
+  };
+
+  document.getElementById("btn-enregistrer").onclick = enregistrer;
+
+  document.getElementById("btn-section").onclick = function () {
+    donnees.sections.push({ titre: "Nouvelle catégorie", note: "", plats: [] });
+    marquer(); dessiner();
+  };
+
+  document.getElementById("frais").addEventListener("input", function () {
+    var v = parseFloat(this.value.replace(",", "."));
+    donnees.frais_livraison = isNaN(v) ? 0 : v; marquer();
+  });
+  document.getElementById("rayon").addEventListener("input", function () {
+    var v = parseFloat(this.value.replace(",", "."));
+    donnees.rayon_km = isNaN(v) ? 0 : v; marquer();
+  });
+
+  document.getElementById("cle").addEventListener("keydown", function (ev) {
+    if (ev.key === "Enter") document.getElementById("btn-ouvrir").click();
+  });
+
+  window.addEventListener("beforeunload", function (ev) {
+    if (modifie) { ev.preventDefault(); ev.returnValue = ""; }
+  });
+
+  try {
+    var gardee = localStorage.getItem(MEMOIRE);
+    if (gardee) {
+      cle = gardee;
+      document.getElementById("cle").value = gardee;
+      charger(true).catch(function () {
+        document.getElementById("etat-cle").textContent =
+          "La clé enregistrée n'a pas fonctionné. Colle-la à nouveau.";
+        document.getElementById("etat-cle").className = "etat err";
+      });
+    }
+  } catch (e) {}
+
+  /* exposé pour les tests hors navigateur */
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = { analyser: analyser, composer: composer };
+  }
+})();
+</script>
+</body>
+</html>

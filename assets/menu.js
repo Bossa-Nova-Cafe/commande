@@ -200,14 +200,26 @@ window.BOSSA_MENU =
           "desc": "Un délicieux assortiment de 12 mini coxinhas croustillantes au poulet et de 8 pães de queijo maison. Idéal pour un apéritif aux saveurs du Brésil, à partager entre amis ou en famille.",
           "prix": 35,
           "dispo": true,
-          "photo": "assets/photos/combo-festa-20-pieces.jpg"
+          "photo": "assets/photos/combo-festa-20-pieces.jpg",
+          "trad": {
+            "de": "Eine feine Auswahl aus 12 knusprigen Mini-Coxinhas mit Hähnchen und 8 hausgemachten Pães de queijo. Ideal für einen Apéro mit brasilianischem Geschmack, zum Teilen mit Freunden oder Familie.",
+            "it": "Un delizioso assortimento di 12 mini coxinhas croccanti al pollo e 8 pães de queijo fatti in casa. Ideale per un aperitivo dai sapori del Brasile, da condividere con amici o in famiglia.",
+            "en": "A delicious assortment of 12 crisp mini coxinhas with chicken and 8 house-made pães de queijo. Perfect for Brazilian-flavoured drinks, to share with friends or family.",
+            "pt": "Um delicioso sortido de 12 mini coxinhas crocantes de frango e 8 pães de queijo caseiros. Ideal para um happy hour com sabores do Brasil, para dividir com amigos ou em família."
+          }
         },
         {
           "nom": "Combo Festa Grande – 40 pièces",
           "desc": "Un généreux assortiment de 24 mini coxinhas croustillantes au poulet et catupiry et de 16 pães de queijo maison. Parfait pour vos anniversaires, fêtes et moments conviviaux.",
           "prix": 65,
           "dispo": true,
-          "photo": "assets/photos/combo-festa-grande-40-pieces.jpg"
+          "photo": "assets/photos/combo-festa-grande-40-pieces.jpg",
+          "trad": {
+            "de": "Eine grosszügige Auswahl aus 24 knusprigen Mini-Coxinhas mit Hähnchen und Catupiry und 16 hausgemachten Pães de queijo. Perfekt für Geburtstage, Feste und gesellige Momente.",
+            "it": "Un generoso assortimento di 24 mini coxinhas croccanti al pollo e catupiry e 16 pães de queijo fatti in casa. Perfetto per compleanni, feste e momenti in compagnia.",
+            "en": "A generous assortment of 24 crisp mini coxinhas with chicken and catupiry and 16 house-made pães de queijo. Perfect for birthdays, parties and get-togethers.",
+            "pt": "Um sortido generoso de 24 mini coxinhas crocantes de frango com catupiry e 16 pães de queijo caseiros. Perfeito para aniversários, festas e momentos entre amigos."
+          }
         }
       ]
     },

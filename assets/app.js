@@ -16,6 +16,10 @@
   var HOR = R.horaires || {};
 
   var LANGUES = ["fr", "de", "it", "en", "pt"];
+  /* Le portugais du site est celui du Brésil : le bouton porte BR, et la page
+     s'annonce en pt-BR aux navigateurs et aux lecteurs d'écran. */
+  var ETIQUETTES = { pt: "BR" };
+  var BALISES = { pt: "pt-BR" };
   var I = window.BOSSA_I18N || { fr: {} };
 
   function langueDepart() {
@@ -568,7 +572,7 @@
     hote.textContent = "";
     LANGUES.forEach(function (code) {
       if (!I[code]) return;
-      var b = el("button", null, code.toUpperCase());
+      var b = el("button", null, ETIQUETTES[code] || code.toUpperCase());
       b.type = "button";
       b.lang = code;
       b.title = I[code].nom;
@@ -579,7 +583,7 @@
   }
 
   function appliquerTraductions() {
-    document.documentElement.lang = etat.langue;
+    document.documentElement.lang = BALISES[etat.langue] || etat.langue;
     var titre = I[etat.langue] && I[etat.langue].hero_titre;
     if (titre) document.title = titre + " | Bossa Nova Café, Vevey";
 

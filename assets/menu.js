@@ -178,7 +178,8 @@ window.BOSSA_MENU =
             "it": "Tortino brasiliano con pollo sfilacciato e formaggio",
             "en": "Brazilian pie with shredded chicken and cheese",
             "pt": "Empada brasileira de frango desfiado com queijo"
-          }
+          },
+          "photo": "assets/photos/empada.jpg"
         },
         {
           "nom": "Pastel jambon & fromage",
@@ -190,7 +191,8 @@ window.BOSSA_MENU =
             "it": "Fagottino brasiliano croccante, con prosciutto e formaggio fuso",
             "en": "Crisp Brazilian turnover, filled with ham and melted cheese",
             "pt": "Pastel crocante, recheado com presunto e queijo derretido"
-          }
+          },
+          "photo": "assets/photos/pastel-jambon-fromage.jpg"
         }
       ]
     },

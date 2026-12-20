@@ -210,7 +210,8 @@ window.BOSSA_MENU =
             "it": "Prosciutto cotto, mozzarella, pomodori",
             "en": "Cooked ham, mozzarella, tomatoes",
             "pt": "Presunto cozido, mussarela, tomate"
-          }
+          },
+          "photo": "assets/photos/focaccia-jambon-fromage.jpg"
         },
         {
           "nom": "Focaccia végétarienne",
@@ -222,7 +223,8 @@ window.BOSSA_MENU =
             "it": "Mozzarella, pomodori e pesto",
             "en": "Mozzarella, tomatoes & pesto",
             "pt": "Mussarela, tomate e pesto"
-          }
+          },
+          "photo": "assets/photos/focaccia-vegetarienne.jpg"
         },
         {
           "nom": "Focaccia piccante",
@@ -234,7 +236,8 @@ window.BOSSA_MENU =
             "it": "Salame piccante, mozzarella, pomodori",
             "en": "Spicy salami, mozzarella, tomatoes",
             "pt": "Salame picante, mussarela, tomate"
-          }
+          },
+          "photo": "assets/photos/focaccia-piccante.jpg"
         },
         {
           "nom": "Focaccia salami",
@@ -246,7 +249,8 @@ window.BOSSA_MENU =
             "it": "Salame italiano, mozzarella, pomodori",
             "en": "Italian salami, mozzarella, tomatoes",
             "pt": "Salame italiano, mussarela, tomate"
-          }
+          },
+          "photo": "assets/photos/focaccia-salami.jpg"
         }
       ]
     },

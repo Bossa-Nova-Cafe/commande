@@ -152,7 +152,8 @@ window.BOSSA_MENU =
             "it": "Croccante, farcita con pollo sfilacciato e catupiry (formaggio fresco)",
             "en": "Crisp, filled with shredded chicken and catupiry (cream cheese)",
             "pt": "Crocante, recheada com frango desfiado e catupiry"
-          }
+          },
+          "photo": "assets/photos/coxinha-au-catupiry.jpg"
         },
         {
           "nom": "Mini coxinha",

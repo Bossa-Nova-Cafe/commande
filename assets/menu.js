@@ -9,6 +9,10 @@
    "des" et "jusqua" ("19:00") la limitent à une tranche horaire, chaque jour.
    "jours" ([1,2,3,4,5,6], 0 = dimanche) la limite à certains jours.
    "promos" = plusieurs règles au lieu d'une : la première active l'emporte.
+
+   retrait.exceptions = les jours à part, par date : une plage
+   ["06:30","19:00"] pour un horaire particulier, null pour une fermeture.
+   Une date inscrite ici l'emporte sur l'horaire hebdomadaire.
    "sansPromo": true sur un produit l'exclut des promotions de sa catégorie.
    "photo" = chemin d'une vignette, facultatif. Un plat sans photo
    s'affiche normalement. Les photos se déposent depuis la page /admin.
@@ -68,6 +72,14 @@ window.BOSSA_MENU =
         "07:00",
         "21:00"
       ]
+    },
+    "exceptions": {
+      "2026-12-25": null,
+      "2026-12-31": [
+        "06:30",
+        "19:00"
+      ],
+      "2027-01-01": null
     }
   },
   "sections": [

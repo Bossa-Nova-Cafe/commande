@@ -211,6 +211,14 @@ code{background:#EFEAE0;padding:1px 5px;border-radius:5px;font-size:13px}
         Décoche un jour pour le fermer.
       </p>
       <div id="horaires"></div>
+
+      <h3 style="font:600 15px Poppins,sans-serif;margin:22px 0 4px">Jours à part</h3>
+      <p class="aide" style="margin-top:0">
+        Fêtes et fermetures ponctuelles. Une date inscrite ici l’emporte sur
+        l’horaire de la semaine, et s’affiche en bas du site pour prévenir les clients.
+      </p>
+      <div id="exceptions"></div>
+      <button class="btn creux" id="btn-ajouter-jour" style="margin-top:12px">+ Ajouter une date</button>
     </details>
 
     <div id="sections"></div>
@@ -502,6 +510,115 @@ code{background:#EFEAE0;padding:1px 5px;border-radius:5px;font-size:13px}
       majEtat();
       hote.appendChild(ligne);
     });
+  }
+
+  /* Une ligne commencée mais incomplète ne doit pas disparaître en silence
+     à l'enregistrement : on la compte pour pouvoir le dire. */
+  var joursApartIncomplets = 0;
+
+  function dessinerExceptions() {
+    var hote = document.getElementById("exceptions");
+    if (!hote) return;
+    if (!donnees.retrait) donnees.retrait = {};
+    if (!donnees.retrait.exceptions) donnees.retrait.exceptions = {};
+    var E = donnees.retrait.exceptions;
+    hote.textContent = "";
+
+    var entrees = Object.keys(E).sort().map(function (iso) {
+      return { date: iso, plage: E[iso] };
+    });
+
+    function compterIncomplets() {
+      joursApartIncomplets = entrees.filter(function (x) {
+        if (!x.date) return true;
+        var p = x.plage;
+        return !!p && (!p[0] || !p[1] || p[0] >= p[1]);
+      }).length;
+    }
+
+    function enregistrer() {
+      var neuf = {};
+      entrees.forEach(function (x) { if (x.date) neuf[x.date] = x.plage || null; });
+      donnees.retrait.exceptions = neuf;
+      compterIncomplets();
+      marquer();
+    }
+
+    function ligneDe(x) {
+      var ligne = el("div", "horaire");
+      var erreur = el("p", "horaire-err");
+
+      var dateI = document.createElement("input");
+      dateI.type = "date"; dateI.value = x.date || "";
+      dateI.setAttribute("aria-label", "Date du jour à part");
+      dateI.style.flex = "0 0 160px";
+      dateI.addEventListener("change", function () {
+        x.date = dateI.value; enregistrer(); majEtat();
+      });
+      ligne.appendChild(dateI);
+
+      var champs = [];
+      [0, 1].forEach(function (i) {
+        var inp = document.createElement("input");
+        inp.type = "time"; inp.step = "300";
+        inp.value = (x.plage && x.plage[i]) || "";
+        inp.setAttribute("aria-label", i ? "Fermeture" : "Ouverture");
+        inp.addEventListener("change", function () {
+          if (!x.plage) x.plage = ["", ""];
+          x.plage[i] = inp.value;
+          enregistrer(); majEtat();
+        });
+        champs.push(inp);
+        ligne.appendChild(inp);
+        if (!i) ligne.appendChild(el("span", "tiret", "–"));
+      });
+
+      var bascule = el("label", "bascule");
+      var cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = !!x.plage;
+      cb.addEventListener("change", function () {
+        if (cb.checked) {
+          x.plage = [champs[0].value || "06:30", champs[1].value || "19:00"];
+          champs[0].value = x.plage[0]; champs[1].value = x.plage[1];
+        } else {
+          x.plage = null;
+        }
+        enregistrer(); majEtat();
+      });
+      bascule.appendChild(cb);
+      bascule.appendChild(document.createTextNode("Ouvert"));
+      ligne.appendChild(bascule);
+
+      var oter = el("button", "ptt sup", "Retirer");
+      oter.onclick = function () {
+        entrees.splice(entrees.indexOf(x), 1);
+        enregistrer(); dessinerExceptions();
+      };
+      ligne.appendChild(oter);
+      ligne.appendChild(erreur);
+
+      function majEtat() {
+        ligne.className = "horaire" + (x.plage ? "" : " ferme");
+        var p = x.plage;
+        erreur.textContent = !x.date ? "Il manque la date."
+          : (p && (!p[0] || !p[1])) ? "Horaire incomplet."
+          : (p && p[0] >= p[1]) ? "L’heure de fermeture doit suivre l’heure d’ouverture."
+          : "";
+      }
+      majEtat();
+      return ligne;
+    }
+
+    entrees.forEach(function (x) { hote.appendChild(ligneDe(x)); });
+    compterIncomplets();
+
+    var bouton = document.getElementById("btn-ajouter-jour");
+    if (bouton) bouton.onclick = function () {
+      entrees.push({ date: "", plage: null });
+      hote.appendChild(ligneDe(entrees[entrees.length - 1]));
+      compterIncomplets();
+    };
   }
 
   /* ---------- rendu de la carte ---------- */
@@ -1012,6 +1129,7 @@ code{background:#EFEAE0;padding:1px 5px;border-radius:5px;font-size:13px}
       document.getElementById("barre").classList.remove("cache");
       modifie = false;
       dessinerHoraires();
+      dessinerExceptions();
       dessiner();
       dire(silencieux ? "" : "Carte chargée.", "ok");
     });
@@ -1035,6 +1153,18 @@ code{background:#EFEAE0;padding:1px 5px;border-radius:5px;font-size:13px}
     if (mauvais.length) {
       dire("Horaires incomplets ou à l'envers sur " + mauvais.length
            + " jour(s). Corrige-les avant d'enregistrer.", "err");
+      return;
+    }
+    var E = (donnees.retrait && donnees.retrait.exceptions) || {};
+    var jourFaux = Object.keys(E).filter(function (k) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) return true;
+      var p = E[k];
+      if (p === null) return false;
+      return !p || p.length !== 2 || !p[0] || !p[1] || p[0] >= p[1];
+    });
+    if (jourFaux.length || joursApartIncomplets) {
+      dire("Jours à part incomplets ou à l'envers : " + (jourFaux.length + joursApartIncomplets)
+           + " ligne(s). Corrige-les ou retire-les avant d'enregistrer.", "err");
       return;
     }
     b.disabled = true;

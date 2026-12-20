@@ -141,3 +141,6 @@ footer{background:var(--vert);color:#C7DED0;padding:34px 0}
   .va-panier{transition:transform .18s ease}
   .va-panier.saute{transform:scale(1.15)}
 }
+
+/* Les jours à part, sous les horaires du pied de page. */
+.jours-apart{display:inline-block;margin-top:6px;color:var(--or);font-weight:600}

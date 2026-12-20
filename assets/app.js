@@ -14,6 +14,7 @@
   var PASTILLES = typeof R.pastilles === "number" ? R.pastilles : 6;
   var AVANCE = typeof R.jours_avance === "number" ? R.jours_avance : 30;
   var HOR = R.horaires || {};
+  var EXC = (R.exceptions && typeof R.exceptions === "object") ? R.exceptions : {};
 
   var LANGUES = ["fr", "de", "it", "en", "pt"];
   /* Le portugais du site est celui du Brésil : le bouton porte BR, et la page
@@ -101,8 +102,7 @@
       if (enISO(jour) === enISO(maintenant)) {
         min = maintenant.getHours() * 60 + maintenant.getMinutes();
       } else {
-        var H = (M.retrait && M.retrait.horaires) || {};
-        var h = H[String(jour.getDay())];
+        var h = plageDuJour(jour);
         var m2 = h && /^(\d{1,2}):(\d{2})$/.exec(h[0]);
         min = m2 ? Number(m2[1]) * 60 + Number(m2[2]) : 0;
       }
@@ -253,14 +253,51 @@
     });
   }
 
+  /* Les jours à part des trente prochains jours s'affichent sous les horaires :
+     un client doit savoir que le café est fermé le 25 avant de se déplacer. */
+  function exceptionsProches() {
+    var d = I[etat.langue] || I.fr;
+    var sep = d.heure_sep || ":";
+    var suffixe = d.jours_suffixe || "";
+    var ferme = d.jours_ferme || "fermé";
+    var loc = { pt: "pt-BR", fr: "fr-CH", de: "de-CH", it: "it-CH", en: "en-GB" }[etat.langue] || "fr-CH";
+    var auj = new Date(); auj.setHours(0, 0, 0, 0);
+    var fin = new Date(auj.getTime() + 30 * 86400000);
+
+    return Object.keys(EXC).sort().map(function (iso) {
+      var j = depuisISO(iso);
+      if (!j || j < auj || j > fin) return null;
+      var quand;
+      try {
+        quand = j.toLocaleDateString(loc, { day: "numeric", month: "long" });
+        /* En français on écrit « 1er janvier », pas « 1 janvier ». */
+        if (loc.indexOf("fr") === 0 && j.getDate() === 1) quand = quand.replace(/^1\b/, "1er");
+      } catch (e) { quand = iso; }
+      var e = EXC[iso];
+      if (!(e && e.length === 2 && e[0] && e[1])) return quand + " " + ferme;
+      return quand + " " + e[0].split(":").join(sep) + " – " + e[1].split(":").join(sep) + suffixe;
+    }).filter(Boolean);
+  }
+
   function dessinerHorairesPied() {
     var hote = $("#pied-horaires");
     if (!hote) return;
     hote.textContent = "";
-    horairesPied().forEach(function (ligne, i) {
+    var lignes = horairesPied();
+    var apart = exceptionsProches();
+    lignes.forEach(function (ligne, i) {
       if (i) hote.appendChild(document.createElement("br"));
       hote.appendChild(document.createTextNode(ligne));
     });
+    if (apart.length) {
+      hote.appendChild(document.createElement("br"));
+      var bloc = el("span", "jours-apart");
+      apart.forEach(function (ligne, i) {
+        if (i) bloc.appendChild(document.createElement("br"));
+        bloc.appendChild(document.createTextNode(ligne));
+      });
+      hote.appendChild(bloc);
+    }
   }
 
   /* Toute modification du créneau passe par dessinerEncadre : on y réévalue
@@ -551,8 +588,20 @@
   /* Les heures possibles pour un jour donné. On part de l'ouverture, ou de
      maintenant plus le temps de préparation si c'est aujourd'hui, et on
      s'arrête avant la fermeture. */
+  /* Jours à part : fêtes et fermetures ponctuelles. Une date inscrite dans
+     « exceptions » l'emporte sur l'horaire hebdomadaire ; sa valeur est soit
+     une plage ["06:30","19:00"], soit null pour une journée fermée. */
+  function plageDuJour(jour) {
+    var iso = enISO(jour);
+    if (Object.prototype.hasOwnProperty.call(EXC, iso)) {
+      var e = EXC[iso];
+      return (e && e.length === 2 && e[0] && e[1]) ? e : null;
+    }
+    return HOR[String(jour.getDay())] || null;
+  }
+
   function heuresDuJour(jour, now) {
-    var plage = HOR[String(jour.getDay())];
+    var plage = plageDuJour(jour);
     if (!plage) return { liste: [], toutDeSuite: false, ouverture: 0, ferme: true };
     var ouverture = enMinutes(plage[0]);
     var dernier = enMinutes(plage[1]) - MARGE;

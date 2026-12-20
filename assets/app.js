@@ -15,7 +15,7 @@
   var AVANCE = typeof R.jours_avance === "number" ? R.jours_avance : 30;
   var HOR = R.horaires || {};
 
-  var LANGUES = ["fr", "en", "de", "pt", "es", "it"];
+  var LANGUES = ["fr", "de", "it", "en", "pt"];
   var I = window.BOSSA_I18N || { fr: {} };
 
   function langueDepart() {
@@ -583,7 +583,7 @@
     if (c) c.hidden = true;
   }
 
-  /* Le client peut commander en six langues, mais le message qui arrive
+  /* Le client peut commander en cinq langues, mais le message qui arrive
      au café est toujours en français : c'est l'équipe qui le lit. */
   function texteCommande() {
     var t = ["*Commande Bossa Nova*", ""];

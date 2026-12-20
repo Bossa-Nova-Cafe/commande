@@ -115,3 +115,22 @@ footer{background:var(--vert);color:#C7DED0;padding:34px 0}
   aside{padding:20px}
   .plat{gap:12px}
 }
+
+/* Raccourci vers le récapitulatif. Il n'apparaît qu'une fois l'en-tête
+   dépassé et le panier entamé : avant, il n'aurait rien à montrer. */
+.va-panier{position:fixed;top:14px;right:14px;z-index:40;width:54px;height:54px;
+  border:none;border-radius:50%;background:var(--vert);color:#fff;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;padding:0;
+  box-shadow:0 4px 16px rgba(27,67,50,.3)}
+.va-panier[hidden]{display:none}
+.va-panier svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.7;
+  stroke-linecap:round;stroke-linejoin:round}
+.va-panier-nb{position:absolute;top:-3px;right:-3px;min-width:23px;height:23px;padding:0 6px;
+  border-radius:999px;background:var(--or);color:var(--encre);
+  font:700 12.5px Poppins,sans-serif;display:flex;align-items:center;justify-content:center;
+  border:2px solid var(--creme)}
+.va-panier:focus-visible{outline:3px solid var(--or);outline-offset:3px}
+@media (prefers-reduced-motion:no-preference){
+  .va-panier{transition:transform .18s ease}
+  .va-panier.saute{transform:scale(1.15)}
+}

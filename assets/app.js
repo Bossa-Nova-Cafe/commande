@@ -135,11 +135,66 @@
     }
   }
 
+  /* --- raccourci vers le récapitulatif --- */
+  var seuilEntete = 0;
+
+  function majPastille() {
+    var bouton = $("#va-panier");
+    if (!bouton) return;
+    var n = lignes().reduce(function (s, l) { return s + l.qte; }, 0);
+    $("#va-panier-nb").textContent = String(n);
+    bouton.setAttribute("aria-label", T("aria_panier", { n: n }));
+    bouton.hidden = !(n > 0 && window.scrollY > seuilEntete);
+  }
+
+  function sauterPastille() {
+    var bouton = $("#va-panier");
+    if (!bouton || bouton.hidden) return;
+    bouton.classList.remove("saute");
+    void bouton.offsetWidth;
+    bouton.classList.add("saute");
+    setTimeout(function () { bouton.classList.remove("saute"); }, 200);
+  }
+
+  function brancherPastille() {
+    var bouton = $("#va-panier");
+    if (!bouton) return;
+    var entete = document.querySelector("header");
+    seuilEntete = entete ? entete.offsetHeight : 80;
+
+    var enAttente = false;
+    function auDefilement() {
+      if (enAttente) return;
+      enAttente = true;
+      requestAnimationFrame(function () { enAttente = false; majPastille(); });
+    }
+    window.addEventListener("scroll", auDefilement, { passive: true });
+    window.addEventListener("resize", function () {
+      seuilEntete = entete ? entete.offsetHeight : 80;
+      majPastille();
+    }, { passive: true });
+
+    bouton.addEventListener("click", function () {
+      var cible = document.querySelector("aside");
+      if (!cible) return;
+      var doux = !(window.matchMedia
+        && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      try {
+        cible.scrollIntoView({ behavior: doux ? "smooth" : "auto", block: "start" });
+      } catch (e) { cible.scrollIntoView(); }
+      var titre = cible.querySelector("h2");
+      if (titre) {
+        titre.setAttribute("tabindex", "-1");
+        try { titre.focus({ preventScroll: true }); } catch (e) { titre.focus(); }
+      }
+    });
+  }
+
   /* --- panier --- */
   function ajouter(p) {
     var l = etat.panier[p.nom];
     etat.panier[p.nom] = { nom: p.nom, prix: p.prix, qte: l ? l.qte + 1 : 1 };
-    sauver(); dessinerPanier();
+    sauver(); dessinerPanier(); sauterPastille();
   }
   function bouger(nom, d) {
     var l = etat.panier[nom];
@@ -155,6 +210,7 @@
   function fraisDus() { return etat.mode === "livraison" ? FRAIS : 0; }
 
   function dessinerPanier() {
+    majPastille();
     var hote = $("#panier");
     hote.textContent = "";
     var ls = lignes();
@@ -542,6 +598,7 @@
         var champ = $("#" + paire[0]);
         if (champ) champ.setAttribute("aria-label", T(paire[1]));
       });
+    majPastille();
   }
 
   function changerLangue(code) {
@@ -642,6 +699,8 @@
     dessinerModes();
     dessinerEncadre();
     dessinerPanier();
+    brancherPastille();
+    majPastille();
     $("#payer").addEventListener("click", envoyer);
     ["nom", "tel", "adresse"].forEach(function (id) {
       $("#" + id).addEventListener("input", majBouton);

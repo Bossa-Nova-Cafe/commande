@@ -121,7 +121,8 @@ window.BOSSA_MENU =
             "it": "Un caffè o un cappuccino + una fetta di torta o 2 pães de queijo",
             "en": "A coffee or a cappuccino + a slice of cake or 2 pães de queijo",
             "pt": "Um café ou um cappuccino + uma fatia de bolo ou 2 pães de queijo"
-          }
+          },
+          "photo": "assets/photos/pause-gourmande.jpg"
         }
       ]
     },

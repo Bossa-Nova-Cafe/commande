@@ -66,6 +66,7 @@ button{font-family:inherit;cursor:pointer}
   padding:4px 12px;display:inline-block;margin-bottom:4px}
 .promo-ligne{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-top:10px}
 .promo-ligne .champ{flex:1 1 150px;min-width:0}
+.promo input[type=time]{width:100%}
 .promo select{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--trait);
   border-radius:10px;font:400 15px Poppins,sans-serif;background:#fff;color:var(--encre)}
 .promo-apercu{font-size:13.5px;font-weight:600;margin:10px 0 0}
@@ -488,13 +489,20 @@ code{background:#EFEAE0;padding:1px 5px;border-radius:5px;font-size:13px}
 
   function nombreCourt(n) { return String(Math.round(n * 100) / 100); }
 
+  function dansLaFenetre(pr, h) {
+    if (!pr.des && !pr.jusqua) return true;
+    var debut = pr.des || "00:00", fin = pr.jusqua || "23:59";
+    return debut <= fin ? (h >= debut && h <= fin) : (h >= debut || h <= fin);
+  }
+
   function promoActive(pr) {
     if (!pr || typeof pr.valeur !== "number" || !(pr.valeur > 0)) return null;
     var d = new Date();
-    var j = d.getFullYear() + "-" + (d.getMonth() + 1 < 10 ? "0" : "") + (d.getMonth() + 1)
-          + "-" + (d.getDate() < 10 ? "0" : "") + d.getDate();
+    var dd = function (n) { return (n < 10 ? "0" : "") + n; };
+    var j = d.getFullYear() + "-" + dd(d.getMonth() + 1) + "-" + dd(d.getDate());
     if (pr.du && j < pr.du) return null;
     if (pr.au && j > pr.au) return null;
+    if (!dansLaFenetre(pr, dd(d.getHours()) + ":" + dd(d.getMinutes()))) return null;
     return pr;
   }
 
@@ -518,12 +526,15 @@ code{background:#EFEAE0;padding:1px 5px;border-radius:5px;font-size:13px}
         titre.textContent = "Promotion — aucune";
       } else {
         var t = "Promotion — −" + nombreCourt(pr.valeur) + (pr.type === "pct" ? " %" : " CHF");
+        if (pr.des || pr.jusqua) {
+          t += " · chaque jour de " + (pr.des || "00:00") + " à " + (pr.jusqua || "minuit");
+        }
         if (pr.du || pr.au) {
           t += " · du " + (pr.du || "maintenant") + " au " + (pr.au || "retrait manuel");
-        } else {
+        } else if (!pr.des && !pr.jusqua) {
           t += " · sans date de fin";
         }
-        if (!promoActive(pr)) t += " · inactive aujourd’hui";
+        t += promoActive(pr) ? " · en cours" : " · pas en ce moment";
         titre.textContent = t;
       }
       majApercu();
@@ -562,7 +573,9 @@ code{background:#EFEAE0;padding:1px 5px;border-radius:5px;font-size:13px}
       type: (cible.promo && cible.promo.type) || "chf",
       valeur: (cible.promo && cible.promo.valeur) || 0,
       du: (cible.promo && cible.promo.du) || "",
-      au: (cible.promo && cible.promo.au) || ""
+      au: (cible.promo && cible.promo.au) || "",
+      des: (cible.promo && cible.promo.des) || "",
+      jusqua: (cible.promo && cible.promo.jusqua) || ""
     };
 
     function modifier(champ, valeur) {
@@ -571,6 +584,8 @@ code{background:#EFEAE0;padding:1px 5px;border-radius:5px;font-size:13px}
         var pr = { type: brouillon.type, valeur: brouillon.valeur };
         if (brouillon.du) pr.du = brouillon.du;
         if (brouillon.au) pr.au = brouillon.au;
+        if (brouillon.des) pr.des = brouillon.des;
+        if (brouillon.jusqua) pr.jusqua = brouillon.jusqua;
         cible.promo = pr;
       } else {
         delete cible.promo;
@@ -627,15 +642,32 @@ code{background:#EFEAE0;padding:1px 5px;border-radius:5px;font-size:13px}
     });
     bloc.appendChild(l2);
 
+    var l3 = el("div", "promo-ligne");
+    [["des", "Chaque jour dès (facultatif)"], ["jusqua", "Jusqu’à (facultatif)"]].forEach(function (paire) {
+      var c = el("div", "champ");
+      var id = "ph" + Math.random().toString(36).slice(2, 8);
+      var l = el("label", null, paire[1]); l.htmlFor = id;
+      var i = document.createElement("input");
+      i.id = id; i.type = "time"; i.step = "300";
+      i.value = (cible.promo && cible.promo[paire[0]]) || "";
+      i.addEventListener("change", function () { modifier(paire[0], i.value); });
+      c.appendChild(l); c.appendChild(i);
+      l3.appendChild(c);
+    });
+    bloc.appendChild(l3);
+    bloc.appendChild(el("p", "vide-note",
+      "La remise s\u2019applique au moment de la commande, pas à l\u2019heure de retrait."));
+
     bloc.appendChild(apercu);
 
     var oter = el("button", "ptt sup", "Retirer la promotion");
     oter.style.marginTop = "12px";
     oter.onclick = function () {
       delete cible.promo;
-      brouillon = { type: "chf", valeur: 0, du: "", au: "" };
+      brouillon = { type: "chf", valeur: 0, du: "", au: "", des: "", jusqua: "" };
       iv.value = ""; sel.value = "chf";
       [].forEach.call(l2.querySelectorAll("input"), function (x) { x.value = ""; });
+      [].forEach.call(l3.querySelectorAll("input"), function (x) { x.value = ""; });
       etat(); marquer();
       if (auChangement) auChangement();
     };

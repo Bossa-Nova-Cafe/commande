@@ -75,11 +75,26 @@
     return d.getFullYear() + "-" + deuxChiffres(d.getMonth() + 1) + "-" + deuxChiffres(d.getDate());
   }
 
+  function heureDuJour() {
+    var d = new Date();
+    return deuxChiffres(d.getHours()) + ":" + deuxChiffres(d.getMinutes());
+  }
+
+  /* Fenêtre horaire quotidienne. « des » seul court jusqu'à minuit ; si l'heure
+     de fin précède celle de début, la fenêtre enjambe la nuit. */
+  function dansLaFenetre(pr, h) {
+    if (!pr.des && !pr.jusqua) return true;
+    var debut = pr.des || "00:00";
+    var fin = pr.jusqua || "23:59";
+    return debut <= fin ? (h >= debut && h <= fin) : (h >= debut || h <= fin);
+  }
+
   function promoActive(pr) {
     if (!pr || typeof pr.valeur !== "number" || !(pr.valeur > 0)) return null;
     var j = dateDuJour();
     if (pr.du && j < pr.du) return null;
     if (pr.au && j > pr.au) return null;
+    if (!dansLaFenetre(pr, heureDuJour())) return null;
     return pr;
   }
 
@@ -106,6 +121,45 @@
   function etiquettePromo(pr) {
     var v = Math.round(pr.valeur * 100) / 100;
     return "−" + v + (pr.type === "pct" ? " %" : " CHF");
+  }
+
+  /* Une promotion qui s'allume à 19h00 doit s'allumer pour quelqu'un dont la
+     page est restée ouverte depuis 18h30 : on programme le réveil au prochain
+     basculement, on redessine la carte et on réévalue le panier. */
+  function prochainsBasculements() {
+    var heures = [];
+    M.sections.forEach(function (sec) {
+      var sources = [sec.promo].concat((sec.plats || []).map(function (p) { return p.promo; }));
+      sources.forEach(function (pr) {
+        if (!pr) return;
+        if (pr.des) heures.push(pr.des);
+        if (pr.jusqua) heures.push(pr.jusqua);
+      });
+    });
+    return heures;
+  }
+
+  function programmerBasculement() {
+    var heures = prochainsBasculements();
+    if (!heures.length) return;
+    var maintenant = new Date();
+    var attente = null;
+    heures.forEach(function (h) {
+      var m = /^(\d{1,2}):(\d{2})$/.exec(h);
+      if (!m) return;
+      var cible = new Date(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate(),
+                           Number(m[1]), Number(m[2]), 2, 0);
+      if (cible <= maintenant) cible = new Date(cible.getTime() + 86400000);
+      var d = cible - maintenant;
+      if (attente === null || d < attente) attente = d;
+    });
+    if (attente === null) return;
+    setTimeout(function () {
+      rafraichirPanier();
+      dessinerCarte();
+      dessinerPanier();
+      programmerBasculement();
+    }, Math.min(attente, 86400000));
   }
 
   function note(fr) {
@@ -798,6 +852,7 @@
     dessinerPanier();
     brancherPastille();
     majPastille();
+    programmerBasculement();
     $("#payer").addEventListener("click", envoyer);
     ["nom", "tel", "adresse"].forEach(function (id) {
       $("#" + id).addEventListener("input", majBouton);

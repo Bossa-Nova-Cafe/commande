@@ -168,6 +168,46 @@
     }, Math.min(attente, 86400000));
   }
 
+  /* Les horaires du pied de page sont fabriqués à partir de menu.js, et non
+     recopiés dans chaque langue : une correction d'horaire ne peut plus mentir
+     en bas de page. Les jours consécutifs de même horaire sont regroupés. */
+  function horairesPied() {
+    var d = I[etat.langue] || I.fr;
+    var noms = d.jours_noms || I.fr.jours_noms;
+    var sep = d.heure_sep || ":";
+    var suffixe = d.jours_suffixe || "";
+    var ferme = d.jours_ferme || "fermé";
+    var H = (M.retrait && M.retrait.horaires) || {};
+    var groupes = [];
+    [1, 2, 3, 4, 5, 6, 0].forEach(function (j) {
+      var h = H[String(j)];
+      var cle = (h && h.length === 2) ? h[0] + "|" + h[1] : "";
+      var dernier = groupes[groupes.length - 1];
+      if (dernier && dernier.cle === cle) { dernier.fin = j; return; }
+      groupes.push({ cle: cle, debut: j, fin: j, h: h });
+    });
+    /* « Lundi – vendredi » en français, mais « Montag – Freitag » en allemand :
+       seules certaines langues mettent le second jour en minuscule. */
+    var bas = d.jours_bas === true;
+    return groupes.map(function (g) {
+      var second = bas ? noms[g.fin].charAt(0).toLowerCase() + noms[g.fin].slice(1) : noms[g.fin];
+      var libelle = g.debut === g.fin ? noms[g.debut] : noms[g.debut] + " – " + second;
+      if (!g.h) return libelle + " " + ferme;
+      return libelle + " " + g.h[0].split(":").join(sep)
+             + " – " + g.h[1].split(":").join(sep) + suffixe;
+    });
+  }
+
+  function dessinerHorairesPied() {
+    var hote = $("#pied-horaires");
+    if (!hote) return;
+    hote.textContent = "";
+    horairesPied().forEach(function (ligne, i) {
+      if (i) hote.appendChild(document.createElement("br"));
+      hote.appendChild(document.createTextNode(ligne));
+    });
+  }
+
   function note(fr) {
     if (!fr) return "";
     var d = I[etat.langue];
@@ -756,6 +796,7 @@
         if (champ) champ.setAttribute("aria-label", T(paire[1]));
       });
     majPastille();
+    dessinerHorairesPied();
   }
 
   function changerLangue(code) {

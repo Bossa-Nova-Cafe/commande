@@ -109,7 +109,8 @@ window.BOSSA_MENU =
             "it": "Caffè, espresso o ristretto + 1 croissant semplice. Valido dalle 6 alle 8",
             "en": "Coffee, espresso or ristretto + 1 plain croissant. Valid from 6 to 8 a.m.",
             "pt": "Café, espresso ou ristretto + 1 croissant simples. Válido das 6h às 8h"
-          }
+          },
+          "photo": "assets/photos/cafe-croissant.jpg"
         }
       ]
     },

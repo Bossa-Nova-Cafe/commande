@@ -3,6 +3,9 @@
    "dispo": false = masquer un plat sans le supprimer.
    "trad" = compositions traduites (de, it, en, pt), facultatif :
    sans traduction, la composition française s'affiche quand même.
+   "promo" = { type: "chf" ou "pct", valeur, du, au } sur une catégorie ou
+   sur un produit, facultatif. Celle du produit l'emporte sur celle de sa
+   catégorie. Sans "du" ni "au", elle court jusqu'à ce qu'on la retire.
    "photo" = chemin d'une vignette, facultatif. Un plat sans photo
    s'affiche normalement. Les photos se déposent depuis la page /admin.
 

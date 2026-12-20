@@ -63,6 +63,51 @@
     return (t && String(t).trim()) ? t : (p.desc || "");
   }
 
+  /* --- promotions ---------------------------------------------------------
+     Une promotion vit sur une catégorie (toutes les pizzas) ou sur un seul
+     produit, qui l'emporte alors sur celle de sa catégorie. Montant en francs
+     ou pourcentage, avec des dates facultatives : sans date elle court jusqu'à
+     ce qu'on la retire, avec dates elle s'allume et s'éteint toute seule. */
+
+  function deuxChiffres(n) { return (n < 10 ? "0" : "") + n; }
+  function dateDuJour() {
+    var d = new Date();
+    return d.getFullYear() + "-" + deuxChiffres(d.getMonth() + 1) + "-" + deuxChiffres(d.getDate());
+  }
+
+  function promoActive(pr) {
+    if (!pr || typeof pr.valeur !== "number" || !(pr.valeur > 0)) return null;
+    var j = dateDuJour();
+    if (pr.du && j < pr.du) return null;
+    if (pr.au && j > pr.au) return null;
+    return pr;
+  }
+
+  function promoDe(p, sec) {
+    return promoActive(p && p.promo) || promoActive(sec && sec.promo);
+  }
+
+  /* Rend le prix remisé, ou null si la promotion ne s'applique pas.
+     Arrondi au multiple de cinq centimes, comme à la caisse. */
+  function prixRemise(p, sec) {
+    var pr = promoDe(p, sec);
+    if (!pr || typeof p.prix !== "number") return null;
+    var n = pr.type === "pct" ? p.prix * (1 - pr.valeur / 100) : p.prix - pr.valeur;
+    n = Math.round(n * 20) / 20;
+    if (!(n > 0) || n >= p.prix) return null;
+    return n;
+  }
+
+  function prixCourant(p, sec) {
+    var r = prixRemise(p, sec);
+    return r == null ? p.prix : r;
+  }
+
+  function etiquettePromo(pr) {
+    var v = Math.round(pr.valeur * 100) / 100;
+    return "−" + v + (pr.type === "pct" ? " %" : " CHF");
+  }
+
   function note(fr) {
     if (!fr) return "";
     var d = I[etat.langue];
@@ -87,6 +132,26 @@
       var v = JSON.parse(localStorage.getItem("bossa_panier") || "{}");
       if (v && typeof v === "object") etat.panier = v;
     } catch (e) {}
+    rafraichirPanier();
+  }
+
+  /* Le panier survit d'une visite à l'autre dans le navigateur. On relit donc
+     ses prix dans la carte à chaque ouverture : une promotion qui commence ou
+     qui se termine pendant ce temps ne laisse pas un prix périmé, et un produit
+     passé en rupture quitte le panier au lieu d'être commandé pour rien. */
+  function rafraichirPanier() {
+    var index = {};
+    M.sections.forEach(function (sec) {
+      (sec.plats || []).forEach(function (p) { index[p.nom] = { p: p, sec: sec }; });
+    });
+    var change = false;
+    Object.keys(etat.panier).forEach(function (nom) {
+      var e = index[nom];
+      if (!e || !vendable(e.p)) { delete etat.panier[nom]; change = true; return; }
+      var np = prixCourant(e.p, e.sec);
+      if (etat.panier[nom].prix !== np) { etat.panier[nom].prix = np; change = true; }
+    });
+    if (change) sauver();
   }
 
   /* --- carte --- */
@@ -121,18 +186,33 @@
           vignette.addEventListener("error", function () { art.removeChild(vignette); });
           art.appendChild(vignette);
         }
+        var remise = prixRemise(p, sec);
         var txt = el("div", "plat-texte");
-        txt.appendChild(el("h3", null, p.nom));
+        var titre3 = el("h3", null, p.nom);
+        if (remise != null) {
+          titre3.appendChild(el("span", "badge-promo", etiquettePromo(promoDe(p, sec))));
+        }
+        txt.appendChild(titre3);
         var comp = composition(p);
         if (comp) txt.appendChild(el("p", null, comp));
         art.appendChild(txt);
 
         var droite = el("div", "plat-prix");
-        droite.appendChild(el("b", null, chf(p.prix)));
+        if (remise != null) {
+          var ligneP = el("div", "prix-ligne");
+          var ancien = el("s", "prix-avant", chf(p.prix));
+          ancien.setAttribute("aria-label", T("prix_avant"));
+          ligneP.appendChild(ancien);
+          ligneP.appendChild(el("b", "prix-promo", chf(remise)));
+          droite.appendChild(ligneP);
+        } else {
+          droite.appendChild(el("b", null, chf(p.prix)));
+        }
+        var prixFinal = remise == null ? p.prix : remise;
         var b = el("button", "ajouter", T("ajouter"));
         b.type = "button";
         b.setAttribute("aria-label", T("aria_ajouter", { plat: p.nom }));
-        b.addEventListener("click", function () { ajouter(p); });
+        b.addEventListener("click", function () { ajouter(p, prixFinal); });
         droite.appendChild(b);
         art.appendChild(droite);
         bloc.appendChild(art);
@@ -204,9 +284,13 @@
   }
 
   /* --- panier --- */
-  function ajouter(p) {
+  function ajouter(p, prix) {
     var l = etat.panier[p.nom];
-    etat.panier[p.nom] = { nom: p.nom, prix: p.prix, qte: l ? l.qte + 1 : 1 };
+    etat.panier[p.nom] = {
+      nom: p.nom,
+      prix: (typeof prix === "number" ? prix : p.prix),
+      qte: l ? l.qte + 1 : 1
+    };
     sauver(); dessinerPanier(); sauterPastille();
   }
   function bouger(nom, d) {

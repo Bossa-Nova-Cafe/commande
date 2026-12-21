@@ -223,10 +223,10 @@ window.BOSSA_MENU =
           "dispo": true,
           "photo": "assets/photos/combo-festa-20-pieces.jpg",
           "trad": {
-            "de": "Eine feine Auswahl aus 12 knusprigen Mini-Coxinhas mit Hähnchen und 8 hausgemachten Pães de queijo. Ideal für einen Apéro mit brasilianischem Geschmack, zum Teilen mit Freunden oder Familie.",
-            "it": "Un delizioso assortimento di 12 mini coxinhas croccanti al pollo e 8 pães de queijo fatti in casa. Ideale per un aperitivo dai sapori del Brasile, da condividere con amici o in famiglia.",
-            "en": "A delicious assortment of 12 crisp mini coxinhas with chicken and 8 house-made pães de queijo. Perfect for Brazilian-flavoured drinks, to share with friends or family.",
-            "pt": "Um delicioso sortido de 12 mini coxinhas crocantes de frango e 8 pães de queijo caseiros. Ideal para um happy hour com sabores do Brasil, para dividir com amigos ou em família."
+            "de": "Eine feine Auswahl aus 12 knusprigen Mini-Coxinhas mit Hähnchen und 8 hausgemachten Pães de queijo. Ideal für einen Apéro mit brasilianischem Geschmack, zum Teilen mit Freunden oder Familie. Bestellung mindestens 24 Stunden im Voraus.",
+            "it": "Un delizioso assortimento di 12 mini coxinhas croccanti al pollo e 8 pães de queijo fatti in casa. Ideale per un aperitivo dai sapori del Brasile, da condividere con amici o in famiglia. Ordine da effettuare almeno 24 ore in anticipo.",
+            "en": "A delicious assortment of 12 crisp mini coxinhas with chicken and 8 house-made pães de queijo. Perfect for Brazilian-flavoured drinks, to share with friends or family. Orders must be placed at least 24 hours in advance.",
+            "pt": "Um delicioso sortido de 12 mini coxinhas crocantes de frango e 8 pães de queijo caseiros. Ideal para um happy hour com sabores do Brasil, para dividir com amigos ou em família. Pedido com no mínimo 24 horas de antecedência."
           },
           "sansPromo": true
         },
@@ -237,10 +237,10 @@ window.BOSSA_MENU =
           "dispo": true,
           "photo": "assets/photos/combo-festa-grande-40-pieces.jpg",
           "trad": {
-            "de": "Eine grosszügige Auswahl aus 24 knusprigen Mini-Coxinhas mit Hähnchen und Catupiry und 16 hausgemachten Pães de queijo. Perfekt für Geburtstage, Feste und gesellige Momente.",
-            "it": "Un generoso assortimento di 24 mini coxinhas croccanti al pollo e catupiry e 16 pães de queijo fatti in casa. Perfetto per compleanni, feste e momenti in compagnia.",
-            "en": "A generous assortment of 24 crisp mini coxinhas with chicken and catupiry and 16 house-made pães de queijo. Perfect for birthdays, parties and get-togethers.",
-            "pt": "Um sortido generoso de 24 mini coxinhas crocantes de frango com catupiry e 16 pães de queijo caseiros. Perfeito para aniversários, festas e momentos entre amigos."
+            "de": "Eine grosszügige Auswahl aus 24 knusprigen Mini-Coxinhas mit Hähnchen und Catupiry und 16 hausgemachten Pães de queijo. Perfekt für Geburtstage, Feste und gesellige Momente. Bestellung mindestens 24 Stunden im Voraus.",
+            "it": "Un generoso assortimento di 24 mini coxinhas croccanti al pollo e catupiry e 16 pães de queijo fatti in casa. Perfetto per compleanni, feste e momenti in compagnia. Ordine da effettuare almeno 24 ore in anticipo.",
+            "en": "A generous assortment of 24 crisp mini coxinhas with chicken and catupiry and 16 house-made pães de queijo. Perfect for birthdays, parties and get-togethers. Orders must be placed at least 24 hours in advance.",
+            "pt": "Um sortido generoso de 24 mini coxinhas crocantes de frango com catupiry e 16 pães de queijo caseiros. Perfeito para aniversários, festas e momentos entre amigos. Pedido com no mínimo 24 horas de antecedência."
           },
           "sansPromo": true
         }
@@ -766,7 +766,7 @@ window.BOSSA_MENU =
             "de": "Schwarztee, Grüntee, Kamille, Pfefferminze, Eisenkraut",
             "it": "Tè nero, tè verde, camomilla, menta piperita, verbena",
             "en": "Black tea, green tea, camomile, peppermint, verbena",
-            "pt": "Chá preto, chá verde, camomila, hortelã-pimenta, erva-cidreira"
+            "pt": "Chá preto, chá verde, camomila, hortelã-pimenta, lúcia-lima"
           }
         }
       ]

@@ -5,7 +5,7 @@ adresse de test en attendant le dépôt `site`.
 
 - `index.html` accueil · `carte.html` la carte · `soirees.html` les soirées
 - `charte.html` couleurs et typographie relevées sur le Canva
-- `assets/` logo, illustration et photos
+- `assets/` logo, illustration et les photos de plats
 
 Les pages portent `noindex` : elles ne doivent pas être référencées.
 
